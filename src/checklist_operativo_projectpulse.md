@@ -153,10 +153,10 @@
 - [x] Verificar instalación limpia de dependencias y ejecución desde un entorno virtual independiente.
 - [x] Confirmar 22 de 22 pruebas aprobadas en el entorno de verificación.
 - [x] Confirmar ejecución real del RAG desde el entorno de verificación.
-- [ ] Revisar definitivamente los archivos incluidos en Git.
-- [ ] Realizar commit final del Gate 2.
-- [ ] Publicar cambios en GitHub.
-- [ ] Verificar entrega publicada.
+- [x] Revisar definitivamente los archivos incluidos en Git.
+- [x] Realizar commit final del Gate 2.
+- [x] Publicar cambios en GitHub.
+- [x] Verificar entrega publicada.
 
 Resultado de pruebas automatizadas:
 
