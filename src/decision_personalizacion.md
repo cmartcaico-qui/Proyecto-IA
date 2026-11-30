@@ -2,9 +2,19 @@
 
 ## 1. El problema
 
-ProjectPulse ya cuenta con componentes para analizar información de seguimiento e identificar compromisos, pendientes y riesgos. Sin embargo, todavía no tiene integrado un mecanismo que permita consultar información actualizada de actas, informes y registros de seguimiento, manteniendo la evidencia de las fuentes utilizadas.
+ProjectPulse es un asistente inteligente orientado al seguimiento
+y control de proyectos, diseñado para identificar compromisos,
+responsables, fechas, pendientes y riesgos a partir de actas,
+informes y registros de seguimiento.
 
-Esta necesidad debe resolverse para avanzar hacia la generación de alertas, semáforos e informes de avance.
+La información utilizada cambia frecuentemente, por lo que
+el sistema necesita consultar documentación actualizada,
+manteniendo la trazabilidad de las fuentes y evitando generar
+afirmaciones sin respaldo documental.
+
+Durante el Gate 2 se implementó un pipeline RAG funcional
+sobre un corpus piloto ficticio, como base para la futura
+generación de alertas, semáforos, checklists e informes de avance.
 
 ## 2. Resultado del método de decisión
 
@@ -19,11 +29,18 @@ La técnica mejor puntuada fue **RAG**, sin empate.
 ### Justificación de las cinco respuestas
 
 1. **Información que cambia frecuentemente: True.** Revisé documentación del Liceo Vate Vicente Huidobro correspondiente a septiembre, octubre y noviembre de 2026. En septiembre, el acta de seguimiento del 08/09 registra acuerdos sobre certificación, preparación de estudiantes y coordinación de Elevatech. En octubre, el acta del 06/10 incorpora nuevos antecedentes de estudiantes y confirma actividades del proceso de certificación. En noviembre, se generaron y actualizaron documentos de cierre y certificación. Esto evidencia que el conjunto de información que ProjectPulse necesita consultar incorpora antecedentes nuevos mensualmente, aunque no significa que cada archivo individual se modifique todos los meses.
-**Fuentes revisadas:**
+**Fuentes revisadas (documentación interna de referencia):**
 
-- [Acta de seguimiento LVVH – 08/09/2026](https://docs.google.com/document/d/1852BVVg0xn7MMRQQ1gw5RCfgbqk9XfZlcSnnefdpOSg/edit)
-- [Acta de seguimiento LVVH – 06/10/2026](https://docs.google.com/document/d/1ybqEENuur-G461K2m3InPii97NUoJH3WLLlpOJAcAk0/edit)
-- [Listado de estudiantes para certificación – noviembre 2026](https://docs.google.com/spreadsheets/d/1bhjzjrxC9Q6pDczKRvjTl28S3tZlBYYE/edit)
+- Acta de seguimiento LVVH – 08/09/2026.
+- Acta de seguimiento LVVH – 06/10/2026.
+- Listado de estudiantes para certificación – noviembre 2026.
+
+Por razones de privacidad y confidencialidad, no se publican
+los enlaces ni el contenido de estos documentos internos.
+
+La documentación operativa real fue utilizada únicamente
+como referencia para justificar la elección de RAG.
+El corpus implementado durante el Gate 2 es ficticio.
 
 2. **Problemas de formato o tono: False.** Realicé una evaluación de **20 respuestas reales de Gemini (`gemini-3.1-flash-lite`)**, utilizando situaciones ficticias de seguimiento de proyectos: 7 consultas de extracción de compromisos, 7 de detección de alertas y 6 de generación de estados. Las 20 respuestas cumplieron la estructura JSON esperada, sin errores de formato (**0 de 20; 0 %**). Adicionalmente, la revisión manual no identificó incumplimientos del tono profesional, la claridad o la consistencia de redacción. Por lo tanto, no se alcanza el umbral de 3 incumplimientos en 20 respuestas (15 %) establecido en la actividad. Los resultados están registrados en `evaluacion_formato_projectpulse.jsonl`. Se observaron oportunidades de mejora en la interpretación de la gravedad de ciertos riesgos, que corresponden a precisión del contenido y no a errores de estructura.
 
@@ -39,38 +56,121 @@ Al cambiar únicamente `informacion_cambia_seguido` de True a False, RAG disminu
 
 RAG continúa siendo la técnica mejor puntuada. Esto permite comprobar que la elección no depende exclusivamente del criterio de actualización mensual, sino también de la necesidad de incorporar cambios rápidamente sin entrenar nuevamente el modelo.
 
-## 3. Técnica elegida y por qué
+## 3. Técnica elegida y justificación
 
-Elijo **RAG como estrategia principal para ProjectPulse**, porque permite recuperar información desde documentos y proporcionarla como contexto a Gemini sin necesidad de entrenar nuevamente el modelo cuando cambia una fuente.
+Se selecciona RAG como estrategia principal de personalización
+para ProjectPulse.
 
-Actualmente desarrollé un laboratorio RAG utilizando Chroma y Gemini, con recuperación de fragmentos, respuestas con citas y medición de latencia y tokens. Sin embargo, todavía falta integrar este mecanismo con documentación operativa real de ProjectPulse.
+La decisión se fundamenta en:
 
-No elijo **fine-tuning completo** porque actualmente cuento con 10 ejemplos de práctica, una cantidad inferior a los 200 ejemplos utilizados como referencia en el curso. Además, entrenar el modelo no resolvería directamente la necesidad de consultar información documental actualizada.
+- La actualización frecuente de actas, informes y compromisos.
+- La necesidad de identificar las fuentes documentales.
+- La posibilidad de incorporar nuevos documentos sin entrenar
+  nuevamente el modelo.
+- La necesidad de realizar iteraciones rápidas.
+- La disponibilidad limitada de ejemplos etiquetados para
+  entrenamiento personalizado.
 
-**PEFT** podría utilizarse posteriormente si las evaluaciones demostraran dificultades recurrentes en la consistencia del formato o de las clasificaciones. La evaluación reciente de 20 respuestas no identificó incumplimientos de formato o tono que justifiquen priorizarlo actualmente. PEFT permitiría ajustar el comportamiento entrenando una cantidad reducida de parámetros, pero por ahora no existe evidencia suficiente para justificar ese entrenamiento.
+El fine-tuning completo no se prioriza porque requiere preparar
+un conjunto de entrenamiento y disponer de recursos adicionales.
+Además, no resuelve directamente la necesidad de consultar
+información documental actualizada.
 
-RAG resulta más adecuado para la necesidad evaluada porque aprovecha los componentes que ya desarrollé y evita incorporar un proceso de entrenamiento que requiere preparación de datos, recursos de cómputo y tiempo adicional.
+PEFT se considera una alternativa futura para especializar
+el comportamiento del modelo, particularmente si se detectan
+problemas recurrentes de formato, tono o clasificación.
 
-## 4. Qué necesitarías para ejecutarla
+Sin embargo, la evaluación de 20 respuestas realizada previamente
+no identificó errores de formato ni incumplimientos de tono
+que justifiquen priorizar esta técnica.
 
-Para incorporar RAG al funcionamiento operativo de ProjectPulse necesito seleccionar, preparar e indexar documentación real de seguimiento de proyectos.
+RAG permite actualizar el conocimiento documental de ProjectPulse
+sin modificar los parámetros del modelo generativo.
 
-Actualmente cuento con un laboratorio RAG desarrollado con un manual de usuario, pero no tengo documentos operativos reales integrados al agente ProjectPulse.
+La personalización del comportamiento se complementa mediante
+prompts especializados, versionados y aprobados por supervisión
+humana.
 
-Como primera etapa, propongo un **corpus piloto de 3 documentos**:
+## 4. Implementación realizada durante el Gate 2
 
-1. Un acta de reunión con acuerdos y responsables.
-2. Un registro de seguimiento con compromisos y fechas.
-3. Un informe de avance con pendientes y posibles riesgos.
+Se implementó un pipeline RAG funcional utilizando:
 
-**Estado del piloto propuesto:**
+- Modelo generativo: gemini-3.1-flash-lite.
+- Modelo de embeddings: gemini-embedding-001.
+- Base vectorial persistente: Chroma.
+- Corpus piloto: tres documentos ficticios.
+- Total de fragmentos: 10.
+- Chunk size: 350 caracteres.
+- Chunk overlap: 50 caracteres.
+- Recuperación: k=5.
+- Prompt activo: V3.
+- Supervisión humana: LangGraph.
 
-- Documentos previstos: **3**.
-- Documentos operativos integrados actualmente al RAG de ProjectPulse: **0**.
-- Documentos pendientes de seleccionar, preparar e indexar: **3**.
+El pipeline permite indexar documentos, recuperar fragmentos,
+filtrar instrucciones sospechosas y generar respuestas con citas.
 
-Para implementar esta etapa necesitaría preparar los textos, dividirlos en fragmentos, generar embeddings, almacenarlos en Chroma e integrar el recuperador con el agente ProjectPulse.
+También se comprobó la actualización incremental del índice,
+evitando duplicar documentos previamente indexados.
 
-Posteriormente, tendría que comprobar la identificación correcta de compromisos, responsables, plazos y riesgos, verificar las fuentes de cada respuesta y establecer un procedimiento de actualización documental.
+La integración con documentación operativa real de Skillnest
+se mantiene como una etapa futura, sujeta a revisión de
+privacidad, permisos y seguridad de la información.
 
-Esta implementación aprovecharía el trabajo ya desarrollado con RAG, sin requerir inicialmente fine-tuning ni PEFT.
+## 5. Evidencia experimental del Gate 2
+
+Se evaluaron cuatro configuraciones de recuperación mediante
+siete consultas con evidencia documental identificada manualmente.
+
+| Configuración | Precisión | Recall | F1 |
+|---|---:|---:|---:|
+| k=3 | 0.429 | 0.664 | 0.465 |
+| k=5 | 0.429 | 0.900 | 0.529 |
+| k=7 | 0.327 | 0.936 | 0.448 |
+| k=10 | 0.257 | 1.000 | 0.384 |
+
+Se seleccionó k=5 por presentar el mayor F1 promedio entre
+las configuraciones evaluadas.
+
+Adicionalmente, se evaluaron ocho respuestas generadas por
+ProjectPulse utilizando el prompt V3 aprobado.
+
+Resultados:
+
+- Corrección factual: 8 de 8.
+- Completitud: 8 de 8.
+- Cobertura de citas: 7 de 7.
+- Respaldo de citas a nivel documental: 7 de 7.
+- Abstención correcta ante ausencia de información: 1 de 1.
+
+La revisión documental fue asistida por IA y corresponde
+exclusivamente a las respuestas de la ejecución evaluada.
+
+Estos resultados respaldan la viabilidad de RAG para el caso
+de uso, aunque no garantizan el mismo desempeño sobre corpus
+de mayor tamaño o documentación operativa real.
+
+Archivos de evidencia:
+
+- resultados_recuperacion_projectpulse.json
+- resultados_respuestas_revisadas_projectpulse.json
+- decision_recuperacion_projectpulse.md
+- evaluacion_formato_projectpulse.jsonl
+- prompts/registro_versiones.json
+
+## 6. Conclusión y evolución futura
+
+RAG se mantiene como la estrategia principal de personalización
+de ProjectPulse debido a la naturaleza dinámica de la información,
+la necesidad de trazabilidad documental y los resultados obtenidos
+durante el Gate 2.
+
+No se requiere implementar fine-tuning completo ni PEFT en esta
+etapa del proyecto.
+
+En el futuro, estas técnicas podrán reevaluarse si se dispone
+de un conjunto de entrenamiento de calidad y se identifican
+limitaciones recurrentes del comportamiento del modelo que no
+puedan resolverse mediante prompts o mejoras del pipeline RAG.
+
+RAG y PEFT no son estrategias excluyentes y podrían combinarse
+si la evolución del proyecto lo justifica.

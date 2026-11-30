@@ -16,41 +16,88 @@ def categoria_riesgo(puntaje):
 
 mis_riesgos = [
     {
+        "id": "R1",
         "riesgo": "Inyeccion de instrucciones maliciosas en documentos recuperados por RAG",
         "probabilidad": 4,
         "impacto": 4,
-        "mitigacion": "Filtro de patrones y delimitacion del contexto (Bloque 31)"
+        "mitigacion": (
+            "Filtro de patrones sospechosos antes de enviar "
+            "el contexto al modelo y reglas de seguridad "
+            "en el prompt de sistema."
+        ),
+        "estado_control": "PROBADO",
+        "evidencia": (
+            "prevencion_prompt_inyeccion.py y "
+            "probar_seguridad_projectpulse.py"
+        )
     },
     {
+        "id": "R2",
         "riesgo": "Respuestas sobre compromisos sin respaldo en los documentos",
         "probabilidad": 3,
         "impacto": 4,
-        "mitigacion": "Prompt que exige citas y reconoce contexto insuficiente (Bloque 31)"
+        "mitigacion": (
+            "Exigir citas, validar referencias y reconocer "
+            "cuando la evidencia documental es insuficiente."
+        ),
+        "estado_control": "IMPLEMENTADO",
+        "evidencia": "servicio_rag.py"
     },
     {
+        "id": "R3",
         "riesgo": "Exposicion de datos personales contenidos en documentos academicos",
         "probabilidad": 3,
         "impacto": 5,
-        "mitigacion": "Evitar textos completos en logs y registrar huellas (Bloque 31)"
+        "mitigacion": (
+            "Logs estructurados sin preguntas, respuestas "
+            "ni documentos completos. Registro de huellas "
+            "y metadatos tecnicos. Prueba de privacidad "
+            "con datos ficticios. Revision de datos sensibles "
+            "antes de indexarlos o compartirlos."
+        ),
+        "estado_control": "PARCIALMENTE IMPLEMENTADO",
+        "evidencia": (
+            "logs_rag.py, servicio_rag.py, "
+            "probar_privacidad_projectpulse.py y "
+            "logs_projectpulse.jsonl. "
+            "Prueba de privacidad de logs superada."
+        )
     },
     {
+        "id": "R4",
         "riesgo": "Activacion de una nueva version del prompt sin autorizacion",
         "probabilidad": 2,
         "impacto": 4,
-        "mitigacion": "Registro de versiones y supervision con interrupt (Bloque 32)"
+        "mitigacion": (
+            "Registro persistente de versiones, aprobacion humana "
+            "mediante LangGraph y uso exclusivo de prompts aprobados."
+        ),
+        "estado_control": "PROBADO",
+        "evidencia": (
+            "registro_prompts.py, "
+            "versionado_prompt_projectpulse.py y "
+            "prompts/registro_versiones.json"
+        )
     },
     {
+        "id": "R5",
         "riesgo": "Fechas o responsables incorrectos en informes de seguimiento",
         "probabilidad": 3,
         "impacto": 4,
         "mitigacion": (
-        "Trazabilidad de consultas y fuentes mediante logging (Bloque 31). "
-        "Control propuesto: validacion humana de fechas y responsables antes de distribuir informes."
+            "Priorizar evidencia reciente, diferenciar fechas "
+            "programadas de efectivas e identificar informacion "
+            "no disponible. Validar humanamente los informes "
+            "antes de distribuirlos."
+        ),
+        "estado_control": "PARCIALMENTE IMPLEMENTADO",
+        "evidencia": (
+            "servicio_rag.py y prompts/projectpulse_v3.txt"
         )
     }
 ]
 
-# Calcular el puntaje y la categoria de cada riesgo
+# Calcular el puntaje y la categoría de cada riesgo
 for r in mis_riesgos:
     r["puntaje"] = puntaje_riesgo(
         r["probabilidad"],
@@ -84,7 +131,7 @@ def esta_en_el_limite(probabilidad, impacto):
 
     return False
 
-# Identificar los riesgos que estan al limite
+# Identificar los riesgos que estan al límite
 for r in mis_riesgos:
     r["al_limite"] = esta_en_el_limite(
         r["probabilidad"],
@@ -94,37 +141,85 @@ for r in mis_riesgos:
     if r["al_limite"]:
         print("Revisar con otra persona:", r["riesgo"])
 
-# Puntos de supervision para riesgos ALTOS y CRITICOS
+# Puntos de supervisión para riesgos ALTOS y CRITICOS
 puntos_supervision = {
     "Inyeccion de instrucciones maliciosas en documentos recuperados por RAG":
-        "Detener la consulta si se detectan instrucciones sospechosas y solicitar revision humana antes de reincorporar el documento.",
+        "Descartar fragmentos sospechosos y solicitar revision humana antes de reincorporar el documento. Detener la generacion si no existe contexto seguro.",
 
     "Exposicion de datos personales contenidos en documentos academicos":
-        "Solicitar autorizacion humana antes de compartir informes que contengan datos personales de estudiantes.",
+        "Solicitar revision humana antes de indexar documentos con datos personales o compartir informes que los contengan.",
 
     "Respuestas sobre compromisos sin respaldo en los documentos":
-        "Solicitar revision humana antes de utilizar un compromiso que no tenga respaldo documental verificable.",
+        "No presentar afirmaciones sin respaldo documental. Solicitar revision humana cuando la evidencia sea insuficiente.",
 
     "Fechas o responsables incorrectos en informes de seguimiento":
-        "Solicitar validacion humana de fechas y responsables antes de distribuir el informe."
+        "Solicitar validacion humana de fechas, responsables y estados antes de distribuir informes.",
+
+    "Activacion de una nueva version del prompt sin autorizacion":
+        "Interrumpir el flujo mediante LangGraph y solicitar aprobacion humana antes de activar una nueva version."
 }
 
-print("\n--- PUNTOS DE SUPERVISION ---")
+print("\n--- PUNTOS DE SUPERVISIÓN ---")
 
 for r in mis_riesgos:
     if r["categoria"] in ("ALTO", "CRITICO"):
         print("\nRiesgo:", r["riesgo"])
-        print("Supervision:", puntos_supervision[r["riesgo"]])
+        print("Supervisión:", puntos_supervision[r["riesgo"]])
 
-print("\n--- VALIDACION DE LA MATRIZ ---")
+print("\n--- VALIDACIÓN DE LA MATRIZ ---")
 
 for r in mis_riesgos:
-    print("\nRiesgo:", r["riesgo"])
+
+    print("\nID:", r["id"])
+    print("Riesgo:", r["riesgo"])
     print("Probabilidad:", r["probabilidad"])
     print("Impacto:", r["impacto"])
     print("Puntaje:", r["puntaje"])
-    print("Categoria:", r["categoria"])
-    print("Mitigacion:", r["mitigacion"])
+    print("Categoría:", r["categoria"])
+    print("Mitigación:", r["mitigacion"])
+    print("Estado del control:", r["estado_control"])
+    print("Evidencia:", r["evidencia"])
+
+    if r["riesgo"] in puntos_supervision:
+        print(
+            "Punto de supervisión:",
+            puntos_supervision[r["riesgo"]]
+        )
+
+# Validación automática de la matriz
+
+print("\n--- VALIDACIÓN AUTOMÁTICA ---")
+
+assert len(mis_riesgos) >= 5, (
+    "La matriz debe contener al menos cinco riesgos"
+)
+
+ids = [r["id"] for r in mis_riesgos]
+
+assert len(ids) == len(set(ids)), (
+    "Existen identificadores duplicados"
+)
+
+for r in mis_riesgos:
+
+    assert 1 <= r["probabilidad"] <= 5
+    assert 1 <= r["impacto"] <= 5
+
+    assert r["mitigacion"].strip(), (
+        f"El riesgo {r['id']} no tiene mitigación"
+    )
 
     if r["categoria"] in ("ALTO", "CRITICO"):
-        print("Punto de supervision:", puntos_supervision[r["riesgo"]])
+
+        assert puntos_supervision.get(
+            r["riesgo"], ""
+        ).strip(), (
+            f"El riesgo {r['id']} no tiene supervisión"
+        )
+
+print("Total de riesgos:", len(mis_riesgos))
+print("Identificadores únicos: OK")
+print("Escala de probabilidad e impacto: OK")
+print("Mitigaciones registradas: OK")
+print("Supervisión de riesgos altos y críticos: OK")
+print("Matriz de riesgos validada correctamente.")

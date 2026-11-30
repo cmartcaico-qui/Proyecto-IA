@@ -37,3 +37,10 @@ evaluacion_formato_projectpulse_respaldo.jsonl
 # Credenciales y configuraciones locales
 .env.*
 !.env.example
+
+# Logs operativos del Gate 2
+logs_projectpulse.jsonl
+logs_projectpulse.jsonl.*
+
+# Entorno de verificación de reproducibilidad
+.venv_gate2_verificacion/

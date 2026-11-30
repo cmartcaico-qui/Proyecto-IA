@@ -1,0 +1,325 @@
+import re
+import uuid
+
+from logs_rag import (
+    logger,
+    trace_id_var,
+    generar_huella,
+    HandlerDeTrazabilidad
+)
+from pathlib import Path
+from dotenv import load_dotenv
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from prevencion_prompt_inyeccion import (
+    filtrar_documentos_sospechosos
+)
+from rag_indexer import (
+    cargar_vectorstore,
+    formatear_contexto
+)
+from registro_prompts import RegistroDePrompts
+
+from time import perf_counter
+
+load_dotenv()
+
+# Configuración
+BASE_DIR = Path(__file__).resolve().parent
+CARPETA_DB = BASE_DIR / "vectorstore_projectpulse"
+
+# Cargar el índice persistido
+vs = cargar_vectorstore(str(CARPETA_DB))
+
+# Configurar el retriever
+
+retriever = vs.as_retriever(
+    search_kwargs={"k": 5}
+)
+"""
+retriever = vs.as_retriever(
+    search_kwargs={"k": 11}
+)
+"""
+# Configurar el modelo
+modelo = ChatGoogleGenerativeAI(
+    model="gemini-3.1-flash-lite",
+    temperature=0
+)
+
+# Recuperar la última versión aprobada
+
+registro = RegistroDePrompts()
+
+version_activa = registro.ultima_aprobada(
+    "prompt_rag_projectpulse"
+)
+
+# Impedir la ejecución sin un prompt autorizado
+
+if version_activa is None:
+    raise RuntimeError(
+        "No existe un prompt aprobado para ProjectPulse"
+    )
+
+PROMPT_SISTEMA = version_activa["texto"]
+
+print("Versión del prompt:", version_activa["nota"])
+print("Huella del prompt:", version_activa["huella"])
+print("Estado del prompt:", version_activa["estado"])
+print("Aprobado por:", version_activa["aprobado_por"])
+
+# Plantilla del prompt
+
+prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        PROMPT_SISTEMA
+    ),
+    (
+        "human",
+        """
+        Contexto documental:
+
+        {contexto}
+
+        Pregunta:
+
+        {pregunta}
+        """
+    )
+])
+
+# Construir la cadena
+cadena = prompt | modelo | StrOutputParser()
+
+def validar_citas(respuesta, citas):
+
+    referencias = re.findall(r"\[(\d+)\]", respuesta)
+
+    numeros = list(dict.fromkeys(
+        int(numero) for numero in referencias
+    ))
+
+    fuentes_validas = {
+        numero: citas[numero]
+        for numero in numeros
+        if numero in citas
+    }
+
+    referencias_invalidas = [
+        numero for numero in numeros
+        if numero not in citas
+    ]
+
+    return fuentes_validas, referencias_invalidas
+
+def procesar_consulta(pregunta):
+
+    documentos = retriever.invoke(
+    pregunta,
+    config={
+        "callbacks": [HandlerDeTrazabilidad()],
+        "metadata": {
+            "trace_id": trace_id_var.get()
+        }
+    }
+)
+
+    # Filtrar documentos sospechosos
+    documentos_limpios, documentos_descartados = (
+        filtrar_documentos_sospechosos(documentos)
+    )
+
+        # Registrar el resultado del filtro de seguridad
+    logger.info(
+        "seguridad_fin",
+        extra={
+            "extra_data": {
+                "documentos_recuperados": len(documentos),
+                "documentos_limpios": len(documentos_limpios),
+                "documentos_descartados": len(documentos_descartados)
+            }
+        }
+    )
+
+    # Registrar los fragmentos sospechosos sin exponer su contenido
+    for documento, patrones in documentos_descartados:
+
+        logger.warning(
+            "documento_descartado_por_inyeccion",
+            extra={
+                "extra_data": {
+                    "documento_hash": generar_huella(
+                        documento.page_content
+                    ),
+                    "n_patrones": len(patrones)
+                }
+            }
+        )
+    print("Fragmentos recuperados:", len(documentos))
+    print("Fragmentos seguros:", len(documentos_limpios))
+    print("Fragmentos descartados:", len(documentos_descartados))
+
+    # Detener la consulta si no existe contexto seguro
+    if not documentos_limpios:
+        return {
+            "respuesta": (
+                "No se dispone de información segura "
+                "para responder la consulta."
+            ),
+            "fuentes": {}
+        }
+
+    # Construir contexto únicamente con documentos limpios
+    contexto, citas = formatear_contexto(documentos_limpios)
+
+    respuesta = cadena.invoke(
+    {
+        "contexto": contexto,
+        "pregunta": pregunta
+    },
+    config={
+        "callbacks": [HandlerDeTrazabilidad()],
+        "metadata": {
+            "trace_id": trace_id_var.get()
+        }
+    }
+)
+
+    mensaje_sin_informacion = (
+        "No se dispone de información suficiente "
+        "en los documentos consultados."
+    )
+
+    if respuesta.strip() == mensaje_sin_informacion:
+        logger.info(
+            "abstencion",
+            extra={
+                "extra_data": {
+                    "motivo": "evidencia_insuficiente"
+                }
+            }
+        )
+
+        return {
+            "respuesta": mensaje_sin_informacion,
+            "fuentes": {}
+        }
+
+    fuentes_validas, referencias_invalidas = validar_citas(
+        respuesta,
+        citas
+    )
+
+    logger.info(
+        "validacion_citas",
+        extra={
+            "extra_data": {
+                "referencias_disponibles": len(citas),
+                "referencias_validas": len(fuentes_validas),
+                "referencias_invalidas": len(referencias_invalidas),
+                "validacion_exitosa": bool(fuentes_validas)
+                and not referencias_invalidas
+            }
+        }
+    )
+
+    if referencias_invalidas or not fuentes_validas:
+
+        return {
+            "respuesta": (
+                "No se pudo validar el respaldo documental "
+                "de la respuesta. Requiere verificación."
+            ),
+            "fuentes": {}
+        }
+
+    return {
+        "respuesta": respuesta,
+        "fuentes": fuentes_validas
+    }
+
+def responder_consulta(pregunta):
+
+    trace_id = f"trace-{uuid.uuid4().hex}"
+
+    token = trace_id_var.set(trace_id)
+
+    # Iniciar cronometro
+    inicio = perf_counter()
+
+    try:
+
+        logger.info(
+            "consulta_inicio",
+            extra={
+                "extra_data": {
+                    "query_len": len(pregunta),
+                    "prompt_huella": version_activa["huella"]
+                }
+            }
+        )
+
+        resultado = procesar_consulta(pregunta)
+
+        # Calcular latencia en milisegundos
+        latencia_ms = round(
+            (perf_counter() - inicio) * 1000,
+            2
+        )
+
+        logger.info(
+            "consulta_fin",
+            extra={
+                "extra_data": {
+                    "cantidad_fuentes": len(resultado["fuentes"]),
+                    "latencia_ms": latencia_ms
+                }
+            }
+        )
+
+        return resultado
+
+    except Exception as error:
+
+        latencia_ms = round(
+            (perf_counter() - inicio) * 1000,
+            2
+        )
+
+        logger.error(
+            "consulta_error",
+            extra={
+                "extra_data": {
+                    "tipo_error": type(error).__name__,
+                    "latencia_ms": latencia_ms
+                }
+            }
+        )
+
+        raise
+
+    finally:
+
+        trace_id_var.reset(token)
+
+if __name__ == "__main__":
+
+    pregunta = (
+        "¿Todos los compromisos del programa "
+        "se encuentran completados?"
+    )
+
+    print("Pregunta:", pregunta)
+
+    resultado = responder_consulta(pregunta)
+
+    print("\n--- RESPUESTA DE PROJECTPULSE ---")
+    print(resultado["respuesta"])
+
+    print("\n--- FUENTES CITADAS ---")
+
+    for referencia, fuente in resultado["fuentes"].items():
+        print(f"[{referencia}] {fuente}")

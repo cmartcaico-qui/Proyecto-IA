@@ -15,6 +15,16 @@ from langchain_google_genai import ChatGoogleGenerativeAI #La clase que llama al
 from rag_indexer import cargar_vectorstore, formatear_contexto
 from prevencion_prompt_inyeccion import filtrar_documentos_sospechosos
 
+from pathlib import Path
+
+# Tarifas oficiales Gemini API - Nivel de pago estandar
+# Consultadas el 30 de noviembre de 2026
+# https://ai.google.dev/gemini-api/docs/pricing
+
+TARIFA_ENTRADA_X1M = 0.25
+TARIFA_SALIDA_X1M = 1.50
+TARIFA_EMBEDDING_X1M = 0.15
+
 """
 Contextvars: crea una variable de contexto. 
 Parecido a una variable global con la diferencia principal 
@@ -42,10 +52,16 @@ logger = logging.getLogger("rag_pipeline")
 logger.setLevel(logging.INFO)
 handler = logging.StreamHandler(sys.stdout) #Imprima los eventos que se están registrando
 handler.setFormatter(JsonFormatter()) #Establezco el formato
+
+BASE_DIR = Path(__file__).resolve().parent
+
+RUTA_LOGS = BASE_DIR / "logs_projectpulse.jsonl"
+
 archivo_handler = RotatingFileHandler(
-    "rag_logs.jsonl",
+    RUTA_LOGS,
+    maxBytes=5_000_000,
+    backupCount=3,
     encoding="utf-8"
-    #maxBytes, #backupCount (rag_logs.jsonl1, rag_logs.jsonl2)
 )
 archivo_handler.setFormatter(JsonFormatter())
 logger.handlers = [handler, archivo_handler]
@@ -55,6 +71,17 @@ logger.propagate = False #Evita que los logs se dupliquen
 #Genera una huella (hash sha 256 truncado) para poder detectar duplicados o cambios en mis documentos
 def generar_huella(texto: str) -> str:
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:12]
+
+def estimar_costo_embedding(texto):
+
+    # Aproximación de 4 caracteres por token
+    tokens_estimados = (len(texto) + 3) // 4
+
+    costo_estimado = (
+        tokens_estimados / 1_000_000
+    ) * TARIFA_EMBEDDING_X1M
+
+    return tokens_estimados, round(costo_estimado, 10)
 
 #FUNCIONAMIENTO: BaseCallbackHandler -> cuando la cadena comience, cuando retriever comience, cuando retr termine, cuando el  comience, cuando el modelo termine
 #Heredo de BaseCallbackHandler, ya tiene definidos mis métodos que detectan una acción/evento de Langchain y sobreescribimos esos eventos para registrar el log de lo que está sucediendo
@@ -85,6 +112,22 @@ class HandlerDeTrazabilidad(BaseCallbackHandler):
                     "query_len": len(query),
                     "query_hash": generar_huella(query),
                     "meta_trace": (metadata or {}).get("trace_id")
+                }
+            }
+        )
+        tokens_estimados, costo_estimado = (
+            estimar_costo_embedding(query)
+        )
+
+        logger.info(
+            "consumo_embedding_estimado",
+            extra={
+                "extra_data": {
+                    "modelo": "gemini-embedding-001",
+                    "tokens_estimados": tokens_estimados,
+                    "tarifa_usd_x1m": TARIFA_EMBEDDING_X1M,
+                    "costo_embedding_estimado_usd": costo_estimado,
+                    "metodo": "aproximacion_4_caracteres_por_token"
                 }
             }
         )
@@ -140,19 +183,45 @@ class HandlerDeTrazabilidad(BaseCallbackHandler):
             registrar_consumo(mensaje)
 
 def registrar_consumo(respuesta):
+
+    from registro_rag import calcular_costo
+
     uso = respuesta.usage_metadata or {}
 
     if not uso:
         return
+
+    tokens_entrada = uso.get("input_tokens")
+    tokens_salida = uso.get("output_tokens")
+    tokens_totales = uso.get("total_tokens")
+
+    costo_estimado = None
+
+    if tokens_entrada is not None and tokens_salida is not None:
+
+        costo_estimado = calcular_costo(
+            tokens_entrada=tokens_entrada,
+            tokens_salida=tokens_salida,
+            tarifa_entrada_x1M=TARIFA_ENTRADA_X1M,
+            tarifa_salida_x1M=TARIFA_SALIDA_X1M
+        )
 
     logger.info(
         "consumo registrado",
         extra={
             "extra_data": {
                 "evento": "consumo_llm",
-                "input_tokens": uso.get("input_tokens"),
-                "output_tokens": uso.get("output_tokens"),
-                "total_tokens": uso.get("total_tokens")
+                "modelo": "gemini-3.1-flash-lite",
+                "input_tokens": tokens_entrada,
+                "output_tokens": tokens_salida,
+                "total_tokens": tokens_totales,
+                "tarifa_entrada_usd_x1m": TARIFA_ENTRADA_X1M,
+                "tarifa_salida_usd_x1m": TARIFA_SALIDA_X1M,
+                "costo_generacion_estimado_usd": (
+                    round(costo_estimado, 10)
+                    if costo_estimado is not None
+                    else None
+                )
             }
         }
     )

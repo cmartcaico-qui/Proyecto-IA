@@ -1,0 +1,619 @@
+{
+    "fecha": "2026-11-29",
+    "corpus": "ProjectPulse",
+    "total_chunks": 10,
+    "chunk_size": 350,
+    "chunk_overlap": 50,
+    "total_casos": 7,
+    "resumen": [
+        {
+            "k": 3,
+            "precision": 0.42857142857142855,
+            "recall": 0.6642857142857144,
+            "f1": 0.46530612244897956
+        },
+        {
+            "k": 5,
+            "precision": 0.42857142857142855,
+            "recall": 0.9,
+            "f1": 0.5292517006802722
+        },
+        {
+            "k": 7,
+            "precision": 0.32653061224489793,
+            "recall": 0.9357142857142857,
+            "f1": 0.44769119769119764
+        },
+        {
+            "k": 10,
+            "precision": 0.2571428571428572,
+            "recall": 1.0,
+            "f1": 0.3840445269016698
+        }
+    ],
+    "detalle": [
+        {
+            "k": 3,
+            "caso": "P01",
+            "pregunta": "¿Cuál es el estado más reciente del informe de avance?",
+            "ids_recuperados": [
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980"
+            ],
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980"
+            ]
+        },
+        {
+            "k": 3,
+            "caso": "P02",
+            "pregunta": "¿Cuál es el estado actual de los registros de asistencia?",
+            "ids_recuperados": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "f34a7c3e-b384-467f-8ac0-11234772def5"
+            ],
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "f1": 0.4,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ]
+        },
+        {
+            "k": 3,
+            "caso": "P03",
+            "pregunta": "¿Qué compromisos continúan pendientes?",
+            "ids_recuperados": [
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278"
+            ],
+            "precision": 0.6666666666666666,
+            "recall": 0.5,
+            "f1": 0.5714285714285715,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9"
+            ]
+        },
+        {
+            "k": 3,
+            "caso": "P04",
+            "pregunta": "¿Qué riesgos podrían afectar la certificación?",
+            "ids_recuperados": [
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278"
+            ],
+            "precision": 0.3333333333333333,
+            "recall": 0.25,
+            "f1": 0.28571428571428575,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "f34a7c3e-b384-467f-8ac0-11234772def5"
+            ]
+        },
+        {
+            "k": 3,
+            "caso": "P05",
+            "pregunta": "¿Cuál es la asistencia promedio del programa?",
+            "ids_recuperados": [
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "f34a7c3e-b384-467f-8ac0-11234772def5"
+            ],
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "ids_relevantes": [
+                "6ea16d7f-182d-4116-87dc-d2d75633494f"
+            ]
+        },
+        {
+            "k": 3,
+            "caso": "P06",
+            "pregunta": "¿Quién debe revisar las actividades CORE pendientes?",
+            "ids_recuperados": [
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043"
+            ],
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "f1": 0.5,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278"
+            ]
+        },
+        {
+            "k": 3,
+            "caso": "P08",
+            "pregunta": "¿Todos los compromisos del programa se encuentran completados?",
+            "ids_recuperados": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278"
+            ],
+            "precision": 0.6666666666666666,
+            "recall": 0.4,
+            "f1": 0.5,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ]
+        },
+        {
+            "k": 5,
+            "caso": "P01",
+            "pregunta": "¿Cuál es el estado más reciente del informe de avance?",
+            "ids_recuperados": [
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.33333333333333337,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980"
+            ]
+        },
+        {
+            "k": 5,
+            "caso": "P02",
+            "pregunta": "¿Cuál es el estado actual de los registros de asistencia?",
+            "ids_recuperados": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ],
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285715,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ]
+        },
+        {
+            "k": 5,
+            "caso": "P03",
+            "pregunta": "¿Qué compromisos continúan pendientes?",
+            "ids_recuperados": [
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "f34a7c3e-b384-467f-8ac0-11234772def5"
+            ],
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666665,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9"
+            ]
+        },
+        {
+            "k": 5,
+            "caso": "P04",
+            "pregunta": "¿Qué riesgos podrían afectar la certificación?",
+            "ids_recuperados": [
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980"
+            ],
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666665,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "f34a7c3e-b384-467f-8ac0-11234772def5"
+            ]
+        },
+        {
+            "k": 5,
+            "caso": "P05",
+            "pregunta": "¿Cuál es la asistencia promedio del programa?",
+            "ids_recuperados": [
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.33333333333333337,
+            "ids_relevantes": [
+                "6ea16d7f-182d-4116-87dc-d2d75633494f"
+            ]
+        },
+        {
+            "k": 5,
+            "caso": "P06",
+            "pregunta": "¿Quién debe revisar las actividades CORE pendientes?",
+            "ids_recuperados": [
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.33333333333333337,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278"
+            ]
+        },
+        {
+            "k": 5,
+            "caso": "P08",
+            "pregunta": "¿Todos los compromisos del programa se encuentran completados?",
+            "ids_recuperados": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043"
+            ],
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8000000000000002,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ]
+        },
+        {
+            "k": 7,
+            "caso": "P01",
+            "pregunta": "¿Cuál es el estado más reciente del informe de avance?",
+            "ids_recuperados": [
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ],
+            "precision": 0.14285714285714285,
+            "recall": 1.0,
+            "f1": 0.25,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980"
+            ]
+        },
+        {
+            "k": 7,
+            "caso": "P02",
+            "pregunta": "¿Cuál es el estado actual de los registros de asistencia?",
+            "ids_recuperados": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5"
+            ],
+            "precision": 0.2857142857142857,
+            "recall": 1.0,
+            "f1": 0.4444444444444445,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ]
+        },
+        {
+            "k": 7,
+            "caso": "P03",
+            "pregunta": "¿Qué compromisos continúan pendientes?",
+            "ids_recuperados": [
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ],
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9"
+            ]
+        },
+        {
+            "k": 7,
+            "caso": "P04",
+            "pregunta": "¿Qué riesgos podrían afectar la certificación?",
+            "ids_recuperados": [
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043"
+            ],
+            "precision": 0.42857142857142855,
+            "recall": 0.75,
+            "f1": 0.5454545454545454,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "f34a7c3e-b384-467f-8ac0-11234772def5"
+            ]
+        },
+        {
+            "k": 7,
+            "caso": "P05",
+            "pregunta": "¿Cuál es la asistencia promedio del programa?",
+            "ids_recuperados": [
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "85ceddab-0182-464c-ae28-1ede26119fd0"
+            ],
+            "precision": 0.14285714285714285,
+            "recall": 1.0,
+            "f1": 0.25,
+            "ids_relevantes": [
+                "6ea16d7f-182d-4116-87dc-d2d75633494f"
+            ]
+        },
+        {
+            "k": 7,
+            "caso": "P06",
+            "pregunta": "¿Quién debe revisar las actividades CORE pendientes?",
+            "ids_recuperados": [
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9"
+            ],
+            "precision": 0.14285714285714285,
+            "recall": 1.0,
+            "f1": 0.25,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278"
+            ]
+        },
+        {
+            "k": 7,
+            "caso": "P08",
+            "pregunta": "¿Todos los compromisos del programa se encuentran completados?",
+            "ids_recuperados": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "f34a7c3e-b384-467f-8ac0-11234772def5"
+            ],
+            "precision": 0.5714285714285714,
+            "recall": 0.8,
+            "f1": 0.6666666666666666,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ]
+        },
+        {
+            "k": 10,
+            "caso": "P01",
+            "pregunta": "¿Cuál es el estado más reciente del informe de avance?",
+            "ids_recuperados": [
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "85ceddab-0182-464c-ae28-1ede26119fd0",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "f1": 0.18181818181818182,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980"
+            ]
+        },
+        {
+            "k": 10,
+            "caso": "P02",
+            "pregunta": "¿Cuál es el estado actual de los registros de asistencia?",
+            "ids_recuperados": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "85ceddab-0182-464c-ae28-1ede26119fd0"
+            ],
+            "precision": 0.2,
+            "recall": 1.0,
+            "f1": 0.33333333333333337,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ]
+        },
+        {
+            "k": 10,
+            "caso": "P03",
+            "pregunta": "¿Qué compromisos continúan pendientes?",
+            "ids_recuperados": [
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "85ceddab-0182-464c-ae28-1ede26119fd0",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f"
+            ],
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285715,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9"
+            ]
+        },
+        {
+            "k": 10,
+            "caso": "P04",
+            "pregunta": "¿Qué riesgos podrían afectar la certificación?",
+            "ids_recuperados": [
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "85ceddab-0182-464c-ae28-1ede26119fd0",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ],
+            "precision": 0.4,
+            "recall": 1.0,
+            "f1": 0.5714285714285715,
+            "ids_relevantes": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "f34a7c3e-b384-467f-8ac0-11234772def5"
+            ]
+        },
+        {
+            "k": 10,
+            "caso": "P05",
+            "pregunta": "¿Cuál es la asistencia promedio del programa?",
+            "ids_recuperados": [
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "85ceddab-0182-464c-ae28-1ede26119fd0",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "f1": 0.18181818181818182,
+            "ids_relevantes": [
+                "6ea16d7f-182d-4116-87dc-d2d75633494f"
+            ]
+        },
+        {
+            "k": 10,
+            "caso": "P06",
+            "pregunta": "¿Quién debe revisar las actividades CORE pendientes?",
+            "ids_recuperados": [
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "85ceddab-0182-464c-ae28-1ede26119fd0",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f"
+            ],
+            "precision": 0.1,
+            "recall": 1.0,
+            "f1": 0.18181818181818182,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278"
+            ]
+        },
+        {
+            "k": 10,
+            "caso": "P08",
+            "pregunta": "¿Todos los compromisos del programa se encuentran completados?",
+            "ids_recuperados": [
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "3bc6c743-1a6e-409e-8ad7-23e1b505dda9",
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "ce8cb792-bf66-4453-a280-ef6469483413",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "6ea16d7f-182d-4116-87dc-d2d75633494f",
+                "f34a7c3e-b384-467f-8ac0-11234772def5",
+                "85ceddab-0182-464c-ae28-1ede26119fd0",
+                "7ccb0b22-1e30-4b4a-8080-f2c08b89b4a5",
+                "907da307-ea35-44c9-a63c-4bff367c38e9"
+            ],
+            "precision": 0.5,
+            "recall": 1.0,
+            "f1": 0.6666666666666666,
+            "ids_relevantes": [
+                "0907239c-e449-49b3-9bb4-4ad4375f0278",
+                "1f85f9da-e6bf-4cc1-aea5-59202a757980",
+                "2e1999af-4a0f-482f-8bb2-3a796e187043",
+                "907da307-ea35-44c9-a63c-4bff367c38e9",
+                "ce8cb792-bf66-4453-a280-ef6469483413"
+            ]
+        }
+    ]
+}

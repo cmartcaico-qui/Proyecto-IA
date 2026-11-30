@@ -1,0 +1,25 @@
+INFORME DE AVANCE DEL PROGRAMA
+
+Documento ficticio para pruebas de ProjectPulse.
+Proyecto: Programa de formación tecnológica B2U.
+Fecha de emisión: 27 de noviembre de 2026.
+
+INDICADORES DE SEGUIMIENTO
+
+Estudiantes matriculados: 30.
+Asistencia promedio: 82%.
+Cumplimiento promedio de actividades CORE: 85%.
+
+ESTADO DE COMPROMISOS
+
+El equipo académico entregó el informe de avance el 27 de noviembre de 2026.
+
+Los registros de asistencia se encuentran actualizados.
+
+La validación de la nómina de estudiantes habilitados para certificación permanece pendiente, con fecha límite del 30 de noviembre de 2026.
+
+ALERTAS
+
+Se requiere revisar el cumplimiento individual de los requisitos de certificación.
+
+La planificación de la ceremonia de certificación aún no ha sido confirmada.

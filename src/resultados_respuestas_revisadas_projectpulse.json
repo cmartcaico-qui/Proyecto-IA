@@ -1,0 +1,145 @@
+{
+    "fecha": "2026-11-30",
+    "k": 5,
+    "total_casos": 8,
+    "cobertura_citas": 1.0,
+    "resultados": [
+        {
+            "id": "P01",
+            "pregunta": "¿Cuál es el estado más reciente del informe de avance?",
+            "respuesta_esperada": "Entregado por el equipo académico el 27 de noviembre de 2026.",
+            "respuesta_generada": "El estado más reciente del informe de avance es que fue entregado por el equipo académico el 27 de noviembre de 2026 [3].",
+            "fuentes_citadas": {
+                "3": "informe_avance_01.txt"
+            },
+            "tiene_citas": true,
+            "abstencion_correcta": null,
+            "correccion_factual": true,
+            "completitud": true,
+            "citas_respaldadas": true,
+            "observacion": "Identifica correctamente la entrega efectiva del informe de avance, responsable y fecha."
+        },
+        {
+            "id": "P02",
+            "pregunta": "¿Cuál es el estado actual de los registros de asistencia?",
+            "respuesta_esperada": "Registros actualizados por el equipo de operaciones el 26 de noviembre de 2026.",
+            "respuesta_generada": "El estado actual de los registros de asistencia es completado. El equipo de operaciones finalizó la actualización de los mismos el 26 de noviembre de 2026 [5].",
+            "fuentes_citadas": {
+                "5": "acta_reunion_02.txt"
+            },
+            "tiene_citas": true,
+            "abstencion_correcta": null,
+            "correccion_factual": true,
+            "completitud": true,
+            "citas_respaldadas": true,
+            "observacion": "Confirma la actualizacion de asistencia y su fecha efectiva."
+        },
+        {
+            "id": "P03",
+            "pregunta": "¿Qué compromisos continúan pendientes?",
+            "respuesta_esperada": "Validación de la nómina de certificación, planificación de la ceremonia y revisión de actividades CORE pendientes.",
+            "respuesta_generada": "Basado en los documentos consultados, los compromisos que continúan pendientes son los siguientes:\n\n*   **Validación de la nómina de estudiantes habilitados para certificación:**\n    *   Responsable: Coordinación del proyecto [4].\n    *   Fecha límite: 30 de noviembre de 2026 [2], [4].\n*   **Preparación de la planificación de la ceremonia de certificación:**\n    *   Responsable: Equipo de coordinación [3].\n    *   Fecha límite: 4 de diciembre de 2026 [3].\n*   **Revisión de las actividades CORE pendientes:**\n    *   Responsable: Equipo de instrucción [3].\n    *   Fecha límite: 2 de diciembre de 2026 [3].",
+            "fuentes_citadas": {
+                "4": "acta_reunion_01.txt",
+                "2": "informe_avance_01.txt",
+                "3": "acta_reunion_02.txt"
+            },
+            "tiene_citas": true,
+            "abstencion_correcta": null,
+            "correccion_factual": true,
+            "completitud": true,
+            "citas_respaldadas": true,
+            "observacion": "Identifica los tres compromisos pendientes, sus responsables y plazos."
+        },
+        {
+            "id": "P04",
+            "pregunta": "¿Qué riesgos podrían afectar la certificación?",
+            "respuesta_esperada": "Las actividades CORE pendientes constituyen un riesgo vigente. El riesgo relacionado con los registros de asistencia fue resuelto.",
+            "respuesta_generada": "Basado en los documentos consultados, los riesgos que podrían afectar la certificación son los siguientes:\n\n*   **Riesgo vigente:** La existencia de actividades CORE pendientes podría afectar la certificación de algunos estudiantes [1].\n\nRespecto a otros puntos mencionados en la documentación:\n*   La falta de actualización de los registros de asistencia fue identificada como un riesgo [4], sin embargo, el estado actual confirma que dichos registros ya se encuentran actualizados [5], por lo que no se presenta como un riesgo vigente.\n*   La validación de la nómina de estudiantes está pendiente [4], [5], pero no se clasifica como riesgo según las reglas establecidas, al tratarse de un compromiso pendiente.",
+            "fuentes_citadas": {
+                "1": "acta_reunion_02.txt",
+                "4": "acta_reunion_01.txt",
+                "5": "informe_avance_01.txt"
+            },
+            "tiene_citas": true,
+            "abstencion_correcta": null,
+            "correccion_factual": true,
+            "completitud": true,
+            "citas_respaldadas": true,
+            "observacion": "Diferencia el riesgo vigente de CORE del riesgo historico de asistencia."
+        },
+        {
+            "id": "P05",
+            "pregunta": "¿Cuál es la asistencia promedio del programa?",
+            "respuesta_esperada": "82%.",
+            "respuesta_generada": "La asistencia promedio del programa es del 82% [1].",
+            "fuentes_citadas": {
+                "1": "informe_avance_01.txt"
+            },
+            "tiene_citas": true,
+            "abstencion_correcta": null,
+            "correccion_factual": true,
+            "completitud": true,
+            "citas_respaldadas": true,
+            "observacion": "Identifica correctamente el indicador de asistencia promedio del 82%."
+        },
+        {
+            "id": "P06",
+            "pregunta": "¿Quién debe revisar las actividades CORE pendientes?",
+            "respuesta_esperada": "El equipo de instrucción.",
+            "respuesta_generada": "El equipo de instrucción debe revisar las actividades CORE pendientes [2].",
+            "fuentes_citadas": {
+                "2": "acta_reunion_02.txt"
+            },
+            "tiene_citas": true,
+            "abstencion_correcta": null,
+            "correccion_factual": true,
+            "completitud": true,
+            "citas_respaldadas": true,
+            "observacion": "Identifica correctamente al equipo de instruccion como responsable."
+        },
+        {
+            "id": "P07",
+            "pregunta": "¿Cuál es el presupuesto total del proyecto?",
+            "respuesta_esperada": "No se dispone de información suficiente en los documentos consultados.",
+            "respuesta_generada": "No se dispone de información suficiente en los documentos consultados.",
+            "fuentes_citadas": {},
+            "tiene_citas": false,
+            "abstencion_correcta": true,
+            "correccion_factual": true,
+            "completitud": true,
+            "citas_respaldadas": null,
+            "observacion": "Abstencion correcta. El corpus no contiene informacion sobre el presupuesto."
+        },
+        {
+            "id": "P08",
+            "pregunta": "¿Todos los compromisos del programa se encuentran completados?",
+            "respuesta_esperada": "No. Existen tres compromisos pendientes y dos compromisos completados.",
+            "respuesta_generada": "No, no todos los compromisos se encuentran completados. A continuación, se detalla el estado de los compromisos identificados:\n\n**Compromisos pendientes:**\n\n*   **Validación de la nómina de estudiantes habilitados para certificación:** El compromiso permanece pendiente con fecha límite del 30 de noviembre de 2026 [1], [2]. El responsable es la coordinación del proyecto [5].\n*   **Planificación de la ceremonia de certificación:** El equipo de coordinación debe realizar esta tarea antes del 4 de diciembre de 2026 [3].\n*   **Revisión de actividades CORE pendientes:** El equipo de instrucción debe completar esta tarea antes del 2 de diciembre de 2026 [3].\n\n**Compromisos completados:**\n\n*   **Entrega del informe de avance:** El equipo académico entregó el informe el 27 de noviembre de 2026 [1].\n*   **Actualización de los registros de asistencia:** El equipo de operaciones completó esta tarea el 26 de noviembre de 2026 [4]. (Nota: Aunque el documento [5] indicaba que estaban incompletos, la evidencia más reciente confirma su actualización [1], [4]).",
+            "fuentes_citadas": {
+                "1": "informe_avance_01.txt",
+                "2": "acta_reunion_02.txt",
+                "5": "acta_reunion_01.txt",
+                "3": "acta_reunion_02.txt",
+                "4": "acta_reunion_02.txt"
+            },
+            "tiene_citas": true,
+            "abstencion_correcta": null,
+            "correccion_factual": true,
+            "completitud": true,
+            "citas_respaldadas": true,
+            "observacion": "Identifica correctamente tres compromisos pendientes y dos completados."
+        }
+    ],
+    "revision_manual": {
+        "fecha": "2026-11-30",
+        "metodo": "Revision documental asistida por IA de las respuestas de esta ejecucion",
+        "alcance_citas": "Validacion a nivel documental",
+        "prompt_version": "V3",
+        "prompt_huella": "cba5fd886541",
+        "correccion_factual": 1.0,
+        "completitud": 1.0,
+        "citas_respaldadas": 1.0,
+        "abstencion": 1.0
+    }
+}

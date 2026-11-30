@@ -1,3 +1,5 @@
+import hashlib
+
 from dotenv import load_dotenv #importa variables de entorno
 from langchain_text_splitters import RecursiveCharacterTextSplitter #función para dividir (chunking)
 from langchain_google_genai import GoogleGenerativeAIEmbeddings #embedding de Gemini
@@ -37,7 +39,45 @@ def verificar_integridad(chunks, corpus_original):
 """
 Recibir un corpus/texto dividirlo, calcular el embedding, y guardar el corpus en mi vector store
 """
-def indexar_corpus(corpus, persist_directory, chunk_size=200, chunk_overlap=30, es_documento=False):
+
+def generar_ids_chunks(chunks):
+
+    ids = []
+
+    posiciones = {}
+
+    for chunk in chunks:
+
+        fuente = chunk.metadata.get(
+            "fuente", "desconocida"
+        )
+
+        posicion = posiciones.get(fuente, 0)
+
+        posiciones[fuente] = posicion + 1
+
+        contenido = chunk.page_content
+
+        texto_identificador = (
+            f"{fuente}|{posicion}|{contenido}"
+        )
+
+        identificador = hashlib.sha256(
+            texto_identificador.encode("utf-8")
+        ).hexdigest()
+
+        ids.append(identificador)
+
+    return ids
+
+def indexar_corpus(
+    corpus,
+    persist_directory,
+    chunk_size=200,
+    chunk_overlap=30,
+    es_documento=False,
+    ids_deterministas=False
+):
     #Dividir en fragmentos más pequeños corpus/texto
     splitter = RecursiveCharacterTextSplitter( #Configuración para la división
         chunk_size=chunk_size,
@@ -58,13 +98,17 @@ def indexar_corpus(corpus, persist_directory, chunk_size=200, chunk_overlap=30, 
     #Embedding
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 
-    #Si esta función recibe ids, actualizar los ids que ya existían y generar un nuevo chunk para aquellos que no
-    #Si no envío ids, se generan de manera automática
+    ids = (
+    generar_ids_chunks(chunks)
+    if ids_deterministas
+    else None
+)
+
     vector_store = Chroma.from_documents(
         documents=chunks,
         embedding=embeddings,
-        persist_directory=persist_directory
-        #ids=["id1", "id2"]
+        persist_directory=persist_directory,
+        ids=ids
     )
 
     return vector_store

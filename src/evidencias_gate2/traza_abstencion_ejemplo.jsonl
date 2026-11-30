@@ -1,0 +1,10 @@
+{"ts": "2026-11-30T00:42:10", "level": "INFO", "msg": "consulta_inicio", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "query_len": 43, "prompt_huella": "cba5fd886541"}
+{"ts": "2026-11-30T00:42:10", "level": "INFO", "msg": "retriever_start", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "run_id": "01a22a8b-bd74-7590-aca8-71758578e749", "parent_run_id": "None", "query_len": 43, "query_hash": "31774e70e44d", "meta_trace": "trace-7af99777609c4850a2b420371ba5aa64"}
+{"ts": "2026-11-30T00:42:11", "level": "INFO", "msg": "retriever_end", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "n_documents": 5, "huellas_docs": ["8f550d699196", "54382322077c", "0479441c2b2c", "debfe64c6c69", "5af1746983bd"]}
+{"ts": "2026-11-30T00:42:11", "level": "INFO", "msg": "seguridad_fin", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "documentos_recuperados": 5, "documentos_limpios": 5, "documentos_descartados": 0}
+{"ts": "2026-11-30T00:42:11", "level": "INFO", "msg": "inicio_cadena", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "root_run_id": "01a22a8b-c16a-72dd-b8c9-aea678c5cc7a"}
+{"ts": "2026-11-30T00:42:11", "level": "INFO", "msg": "llm_start", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "run_id": "01a22a8b-c16b-704b-8b0c-375afc04c593", "parent_run_id": "01a22a8b-c16a-72dd-b8c9-aea678c5cc7a", "n_prompts": 1}
+{"ts": "2026-11-30T00:42:13", "level": "INFO", "msg": "llm_end", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "chars_respuesta": 70, "respuesta_hash": "3636ac11d0bb"}
+{"ts": "2026-11-30T00:42:13", "level": "INFO", "msg": "consumo registrado", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "evento": "consumo_llm", "input_tokens": 981, "output_tokens": 12, "total_tokens": 993}
+{"ts": "2026-11-30T00:42:13", "level": "INFO", "msg": "abstencion", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "motivo": "evidencia_insuficiente"}
+{"ts": "2026-11-30T00:42:13", "level": "INFO", "msg": "consulta_fin", "trace_id": "trace-7af99777609c4850a2b420371ba5aa64", "cantidad_fuentes": 0, "latencia_ms": 2438.64}
