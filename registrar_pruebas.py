@@ -28,12 +28,12 @@ def verificar_cobertura(casos):
 
     validos = [
         c for c in casos
-        if c["id"].startswith("V")
+        if c["id"].startswith("V-")
     ]
 
     invalidos = [
         c for c in casos
-        if c["id"].startswith("I")
+        if c["id"].startswith("I-")
     ]
 
     if len(validos) < 3:

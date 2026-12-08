@@ -7,7 +7,7 @@ CASOS = [
     # ==========================
 
     {
-        "id": "V01",
+        "id": "V-01",
         "descripcion": "Disponibilidad del servicio",
         "metodo": "GET",
         "ruta": "/health",
@@ -15,7 +15,7 @@ CASOS = [
         "contiene": "ok"
     },
     {
-        "id": "V02",
+        "id": "V-02",
         "descripcion": "CA-01 y CA-02: consulta documental con evidencia",
         "metodo": "POST",
         "ruta": "/consultas",
@@ -26,7 +26,7 @@ CASOS = [
         "contiene": "informe_avance_01.txt"
     },
     {
-        "id": "V03",
+        "id": "V-03",
         "descripcion": "CA-03 y CA-05: listado de compromisos (verificación parcial)",
         "metodo": "GET",
         "ruta": "/compromisos?fecha_referencia=2026-12-01",
@@ -34,12 +34,26 @@ CASOS = [
         "contiene": "COMP-004"
     },
     {
-        "id": "V04",
+        "id": "V-04",
         "descripcion": "RF-03 y RF-05: consulta individual de compromiso",
         "metodo": "GET",
         "ruta": "/compromisos/COMP-001?fecha_referencia=2026-12-01",
         "estado": 200,
         "contiene": "vencido"
+    },
+    {
+        "id": "V-05",
+        "descripcion": "CA-04: abstención ante ausencia de evidencia",
+        "metodo": "POST",
+        "ruta": "/consultas",
+        "json": {
+            "pregunta": (
+                "¿Cuál es el presupuesto de infraestructura "
+                "del programa de prueba para 2028?"
+            )
+        },
+        "estado": 200,
+        "contiene": '"fuentes":[]'
     },
 
     # ==========================
@@ -47,7 +61,7 @@ CASOS = [
     # ==========================
 
     {
-        "id": "I01",
+        "id": "I-01",
         "descripcion": "CA-11: pregunta obligatoria ausente",
         "metodo": "POST",
         "ruta": "/consultas",
@@ -56,7 +70,7 @@ CASOS = [
         "contiene": "entrada_invalida"
     },
     {
-        "id": "I02",
+        "id": "I-02",
         "descripcion": "CA-11: pregunta vacía",
         "metodo": "POST",
         "ruta": "/consultas",
@@ -65,7 +79,7 @@ CASOS = [
         "contiene": "entrada_invalida"
     },
     {
-        "id": "I03",
+        "id": "I-03",
         "descripcion": "CA-11: pregunta demasiado corta",
         "metodo": "POST",
         "ruta": "/consultas",
@@ -74,7 +88,7 @@ CASOS = [
         "contiene": "entrada_invalida"
     },
     {
-        "id": "I04",
+        "id": "I-04",
         "descripcion": "CA-11: pregunta demasiado larga",
         "metodo": "POST",
         "ruta": "/consultas",
@@ -83,7 +97,7 @@ CASOS = [
         "contiene": "entrada_invalida"
     },
     {
-        "id": "I05",
+        "id": "I-05",
         "descripcion": "CA-11: pregunta con tipo de dato incorrecto",
         "metodo": "POST",
         "ruta": "/consultas",
@@ -92,7 +106,7 @@ CASOS = [
         "contiene": "entrada_invalida"
     },
     {
-        "id": "I06",
+        "id": "I-06",
         "descripcion": "RNF-06: compromiso inexistente",
         "metodo": "GET",
         "ruta": "/compromisos/COMP-999",
@@ -100,7 +114,7 @@ CASOS = [
         "contiene": "no_encontrado"
     },
     {
-        "id": "I07",
+        "id": "I-07",
         "descripcion": "RNF-06: identificador con formato inválido",
         "metodo": "GET",
         "ruta": "/compromisos/ABC",
@@ -108,7 +122,7 @@ CASOS = [
         "contiene": "entrada_invalida"
     },
     {
-        "id": "I08",
+        "id": "I-08",
         "descripcion": "RNF-06: método HTTP no permitido",
         "metodo": "POST",
         "ruta": "/compromisos/COMP-001",
