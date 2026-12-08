@@ -34,9 +34,12 @@ vs = cargar_vectorstore(str(CARPETA_DB))
 
 # Configurar el retriever
 
+# Recuperación de fragmentos documentales.
+# Ajuste experimental.
 retriever = vs.as_retriever(
-    search_kwargs={"k": 5}
+    search_kwargs={"k": 6}
 )
+
 """
 retriever = vs.as_retriever(
     search_kwargs={"k": 11}

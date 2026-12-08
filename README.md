@@ -790,3 +790,72 @@ tres compromisos pendientes y dos completados.
 Evidencia:
 
 - [Traza de ejecución desde el entorno limpio](src/evidencias_gate2/traza_instalacion_limpia.jsonl)
+
+## Módulo 3 — API REST de ProjectPulse
+
+ProjectPulse incorpora una interfaz HTTP mediante FastAPI,
+reutilizando el servicio RAG desarrollado en el Gate 2.
+
+### Ejecutar el servidor
+
+Desde la raíz del repositorio, con el entorno virtual activo:
+
+```bash
+python -m uvicorn servicio.main:app --reload
+```
+
+### Endpoints disponibles
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | /health | Verifica la disponibilidad de la API. |
+| POST | /consultas | Procesa consultas mediante el RAG. |
+| GET | /docs | Documentación interactiva Swagger. |
+
+### Ejemplo de consulta
+
+```json
+{
+  "pregunta": "¿Cuáles son los compromisos pendientes?"
+}
+```
+
+### Validación de entradas
+
+- Campo pregunta obligatorio.
+- Longitud mínima de 3 caracteres.
+- Longitud máxima de 500 caracteres.
+- Eliminación de espacios al inicio y al final.
+- Validación del tipo de dato.
+
+### Manejo de errores HTTP
+
+- 404: recurso no encontrado.
+- 405: método no permitido.
+- 422: entrada inválida.
+- 500: error interno controlado.
+
+Los mensajes personalizados evitan devolver el contenido
+original de las entradas inválidas y los detalles de las
+excepciones internas.
+
+### Pruebas automatizadas
+
+```bash
+python -m pytest tests/test_api_projectpulse.py -v
+```
+
+Resultados obtenidos el 01/12/2026:
+
+- 13 pruebas ejecutadas.
+- 13 pruebas aprobadas.
+- 0 pruebas fallidas.
+- Tiempo total: 0,30 segundos.
+
+Las pruebas automatizadas utilizan respuestas simuladas del
+RAG para evitar llamadas innecesarias a Gemini.
+
+Adicionalmente, se realizaron pruebas manuales mediante
+Swagger utilizando el RAG real y documentos simulados,
+comprobando la recuperación documental, la identificación
+de compromisos y la abstención ante falta de evidencia.

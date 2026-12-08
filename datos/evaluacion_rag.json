@@ -1,0 +1,62 @@
+[
+    {
+        "id": "P01",
+        "pregunta": "¿Cuántos estudiantes están matriculados en el programa?",
+        "respuesta_esperada": "30 estudiantes",
+        "fuente_esperada": "informe_avance_01.txt"
+    },
+    {
+        "id": "P02",
+        "pregunta": "¿Cuál es la asistencia promedio del programa?",
+        "respuesta_esperada": "82%",
+        "fuente_esperada": "informe_avance_01.txt"
+    },
+    {
+        "id": "P03",
+        "pregunta": "¿Cuál es el cumplimiento promedio de actividades CORE?",
+        "respuesta_esperada": "85%",
+        "fuente_esperada": "informe_avance_01.txt"
+    },
+    {
+        "id": "P04",
+        "pregunta": "¿Cuándo se entregó el informe de avance del programa?",
+        "respuesta_esperada": "27 de noviembre de 2026",
+        "fuente_esperada": "informe_avance_01.txt"
+    },
+    {
+        "id": "P05",
+        "pregunta": "¿Para qué fecha estaba programada la próxima reunión según el acta del 23 de noviembre?",
+        "respuesta_esperada": "1 de diciembre de 2026",
+        "fuente_esperada": "acta_reunion_01.txt"
+    },
+    {
+        "id": "P06",
+        "pregunta": "¿Qué riesgo relacionado con los registros de asistencia se identificó en el acta del 23 de noviembre?",
+        "respuesta_esperada": "Retraso en la validación de estudiantes habilitados para certificación",
+        "fuente_esperada": "acta_reunion_01.txt"
+    },
+    {
+        "id": "P07",
+        "pregunta": "¿Cuándo se completó la actualización de los registros de asistencia?",
+        "respuesta_esperada": "26 de noviembre de 2026",
+        "fuente_esperada": "acta_reunion_02.txt"
+    },
+    {
+        "id": "P08",
+        "pregunta": "¿Qué equipo debe revisar las actividades CORE pendientes?",
+        "respuesta_esperada": "Equipo de instrucción",
+        "fuente_esperada": "acta_reunion_02.txt"
+    },
+    {
+        "id": "P09",
+        "pregunta": "¿Cuál es el plazo para preparar la planificación de la ceremonia de certificación?",
+        "respuesta_esperada": "Antes del 4 de diciembre de 2026",
+        "fuente_esperada": "acta_reunion_02.txt"
+    },
+    {
+        "id": "P10",
+        "pregunta": "¿Qué requisitos deben revisarse individualmente según las alertas del informe de avance?",
+        "respuesta_esperada": "Requisitos de certificación",
+        "fuente_esperada": "informe_avance_01.txt"
+    }
+]

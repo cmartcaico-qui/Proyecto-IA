@@ -191,7 +191,10 @@ def formatear_contexto(chunks_recuperados):
     for i, doc in enumerate(chunks_recuperados, start=1):
         #Si el chunk no se indexó con metadata["fuente"], devolverá "desconocida"
         fuente = doc.metadata.get("fuente", "desconocida") #"manual_de_usuario.txt"
-        lineas.append(f"[{i}] {doc.page_content}") # [1] "El usuario puede iniciar 3 veces sesión"
+        lineas.append(
+            f"[{i}] Fuente: {fuente}\n"
+            f"{doc.page_content}"
+        )
         citas[i] = fuente #{1: "manual_de_usuario.txt"}
 
     contexto = "\n\n".join(lineas)

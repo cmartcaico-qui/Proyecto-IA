@@ -1,0 +1,38 @@
+[
+    {
+        "id": "COMP-001",
+        "proyecto": "Programa educativo de prueba",
+        "compromiso": "Validación de nómina de estudiantes habilitados",
+        "responsable": "Coordinación del proyecto",
+        "fecha_limite": "2026-11-30",
+        "estado": "pendiente",
+        "fuentes": ["acta_reunion_01.txt", "informe_avance_01.txt"]
+    },
+    {
+        "id": "COMP-002",
+        "proyecto": "Programa educativo de prueba",
+        "compromiso": "Revisión de actividades CORE pendientes",
+        "responsable": "Equipo de instrucción",
+        "fecha_limite": "2026-12-02",
+        "estado": "pendiente",
+        "fuentes": ["acta_reunion_02.txt"]
+    },
+    {
+        "id": "COMP-003",
+        "proyecto": "Programa educativo de prueba",
+        "compromiso": "Planificación de ceremonia de certificación",
+        "responsable": "Equipo de coordinación",
+        "fecha_limite": "2026-12-04",
+        "estado": "pendiente",
+        "fuentes": ["acta_reunion_02.txt"]
+    },
+    {
+        "id": "COMP-004",
+        "proyecto": "Programa educativo de prueba",
+        "compromiso": "Actualización de registros de asistencia",
+        "responsable": "Equipo de operaciones",
+        "fecha_limite": null,
+        "estado": "completado",
+        "fuentes": ["informe_avance_01.txt"]
+    }
+]

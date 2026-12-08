@@ -1,0 +1,44 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.16, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\TECH\Documents\Curso IA Generativa\Proyecto-IA\plantilla-repositorio-base\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\TECH\Documents\Curso IA Generativa\Proyecto-IA\plantilla-repositorio-base
+plugins: anyio-4.15.1, langsmith-0.14.17
+collecting ... collected 35 items
+
+tests/test_api_projectpulse.py::test_health PASSED                       [  2%]
+tests/test_api_projectpulse.py::test_consulta_valida PASSED              [  5%]
+tests/test_api_projectpulse.py::test_consulta_sin_evidencia PASSED       [  8%]
+tests/test_api_projectpulse.py::test_consulta_sin_pregunta PASSED        [ 11%]
+tests/test_api_projectpulse.py::test_pregunta_vacia PASSED               [ 14%]
+tests/test_api_projectpulse.py::test_pregunta_solo_espacios PASSED       [ 17%]
+tests/test_api_projectpulse.py::test_pregunta_corta PASSED               [ 20%]
+tests/test_api_projectpulse.py::test_pregunta_larga PASSED               [ 22%]
+tests/test_api_projectpulse.py::test_pregunta_tipo_incorrecto PASSED     [ 25%]
+tests/test_api_projectpulse.py::test_error_404 PASSED                    [ 28%]
+tests/test_api_projectpulse.py::test_error_405 PASSED                    [ 31%]
+tests/test_api_projectpulse.py::test_error_422_personalizado PASSED      [ 34%]
+tests/test_api_projectpulse.py::test_error_500 PASSED                    [ 37%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-11-25-vencido] PASSED [ 40%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-11-30-vencido] PASSED [ 42%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-12-01-vence_hoy] PASSED [ 45%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-12-02-por_vencer] PASSED [ 48%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-12-04-por_vencer] PASSED [ 51%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-12-05-por_vencer] PASSED [ 54%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-12-08-por_vencer] PASSED [ 57%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-12-09-en_plazo] PASSED [ 60%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-2026-12-15-en_plazo] PASSED [ 62%]
+tests/test_compromisos.py::test_clasificar_vencimiento[pendiente-None-sin_plazo] PASSED [ 65%]
+tests/test_compromisos.py::test_clasificar_vencimiento[completado-2026-11-30-completado] PASSED [ 68%]
+tests/test_compromisos.py::test_clasificar_vencimiento[completado-2026-12-01-completado] PASSED [ 71%]
+tests/test_compromisos.py::test_clasificar_vencimiento[completado-2026-12-08-completado] PASSED [ 74%]
+tests/test_compromisos.py::test_clasificar_vencimiento[completado-2026-12-15-completado] PASSED [ 77%]
+tests/test_compromisos.py::test_clasificar_vencimiento[completado-None-completado] PASSED [ 80%]
+tests/test_compromisos.py::test_listar_compromisos PASSED                [ 82%]
+tests/test_compromisos.py::test_endpoint_compromisos PASSED              [ 85%]
+tests/test_compromisos.py::test_fecha_invalida PASSED                    [ 88%]
+tests/test_integracion_projectpulse.py::test_consulta_real_con_fuentes PASSED [ 91%]
+tests/test_integracion_projectpulse.py::test_compromisos_reales PASSED   [ 94%]
+tests/test_integracion_projectpulse.py::test_abstencion_real PASSED      [ 97%]
+tests/test_integracion_projectpulse.py::test_alertas_reales PASSED       [100%]
+
+============================= 35 passed in 17.00s =============================

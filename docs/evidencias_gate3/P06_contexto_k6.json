@@ -1,0 +1,8 @@
+{
+  "respuesta": "El riesgo identificado en el acta del 23 de noviembre de 2026 es que \"la falta de actualización de los registros de asistencia podría retrasar la validación de estudiantes habilitados para certificación\" [1].\n\nCabe señalar que, según documentos posteriores, este riesgo ya no se encuentra vigente, dado que el equipo de operaciones completó la actualización de dichos registros el 26 de noviembre de 2026 [2], lo cual fue confirmado en el informe de avance del 27 de noviembre de 2026 [3].",
+  "fuentes": [
+    "acta_reunion_01.txt",
+    "acta_reunion_02.txt",
+    "informe_avance_01.txt"
+  ]
+}

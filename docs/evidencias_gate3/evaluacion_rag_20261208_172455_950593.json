@@ -1,0 +1,177 @@
+{
+    "proyecto": "ProjectPulse",
+    "fecha_ejecucion": "2026-12-08T17:24:55.950593-03:00",
+    "endpoint": "POST /consultas",
+    "tipo_datos": "simulados",
+    "criterios": [
+        "CA-06",
+        "CA-07"
+    ],
+    "metricas": {
+        "total_consultas": 10,
+        "consultas_exitosas": 8,
+        "latencia_promedio_segundos": 13.739,
+        "latencia_minima_segundos": 0.943,
+        "latencia_maxima_segundos": 60.018,
+        "consultas_menores_15_segundos": 8,
+        "porcentaje_rendimiento": 80.0,
+        "consultas_con_fuente_correcta": 6,
+        "porcentaje_fuentes_correctas": 60.0,
+        "CA-06": "no_aprobado",
+        "CA-07": "no_aprobado"
+    },
+    "resultados": [
+        {
+            "id": "P01",
+            "pregunta": "¿Cuántos estudiantes están matriculados en el programa?",
+            "respuesta_esperada": "30 estudiantes",
+            "fuente_esperada": "informe_avance_01.txt",
+            "respuesta": "Hay 30 estudiantes matriculados en el programa [1].",
+            "fuentes": [
+                "informe_avance_01.txt"
+            ],
+            "codigo_http": 200,
+            "latencia_segundos": 3.146,
+            "cumple_rendimiento": true,
+            "cumple_fuente": true,
+            "revision_factual": "pendiente",
+            "error": null
+        },
+        {
+            "id": "P02",
+            "pregunta": "¿Cuál es la asistencia promedio del programa?",
+            "respuesta_esperada": "82%",
+            "fuente_esperada": "informe_avance_01.txt",
+            "respuesta": "La asistencia promedio del programa es del 82% [1].",
+            "fuentes": [
+                "informe_avance_01.txt"
+            ],
+            "codigo_http": 200,
+            "latencia_segundos": 2.624,
+            "cumple_rendimiento": true,
+            "cumple_fuente": true,
+            "revision_factual": "pendiente",
+            "error": null
+        },
+        {
+            "id": "P03",
+            "pregunta": "¿Cuál es el cumplimiento promedio de actividades CORE?",
+            "respuesta_esperada": "85%",
+            "fuente_esperada": "informe_avance_01.txt",
+            "respuesta": "El cumplimiento promedio de actividades CORE es del 85% [1].",
+            "fuentes": [
+                "informe_avance_01.txt"
+            ],
+            "codigo_http": 200,
+            "latencia_segundos": 1.741,
+            "cumple_rendimiento": true,
+            "cumple_fuente": true,
+            "revision_factual": "pendiente",
+            "error": null
+        },
+        {
+            "id": "P04",
+            "pregunta": "¿Cuándo se entregó el informe de avance del programa?",
+            "respuesta_esperada": "27 de noviembre de 2026",
+            "fuente_esperada": "informe_avance_01.txt",
+            "respuesta": "El informe de avance del programa fue entregado el 27 de noviembre de 2026 [1].",
+            "fuentes": [
+                "informe_avance_01.txt"
+            ],
+            "codigo_http": 200,
+            "latencia_segundos": 1.75,
+            "cumple_rendimiento": true,
+            "cumple_fuente": true,
+            "revision_factual": "pendiente",
+            "error": null
+        },
+        {
+            "id": "P05",
+            "pregunta": "¿Para qué fecha estaba programada la próxima reunión según el acta del 23 de noviembre?",
+            "respuesta_esperada": "1 de diciembre de 2026",
+            "fuente_esperada": "acta_reunion_01.txt",
+            "respuesta": "No se dispone de información suficiente en los documentos consultados.",
+            "fuentes": [],
+            "codigo_http": 200,
+            "latencia_segundos": 1.752,
+            "cumple_rendimiento": true,
+            "cumple_fuente": false,
+            "revision_factual": "pendiente",
+            "error": null
+        },
+        {
+            "id": "P06",
+            "pregunta": "¿Qué riesgo relacionado con los registros de asistencia se identificó en el acta del 23 de noviembre?",
+            "respuesta_esperada": "Retraso en la validación de estudiantes habilitados para certificación",
+            "fuente_esperada": "acta_reunion_01.txt",
+            "respuesta": "No se dispone de información suficiente en los documentos consultados.",
+            "fuentes": [],
+            "codigo_http": 200,
+            "latencia_segundos": 3.228,
+            "cumple_rendimiento": true,
+            "cumple_fuente": false,
+            "revision_factual": "pendiente",
+            "error": null
+        },
+        {
+            "id": "P07",
+            "pregunta": "¿Cuándo se completó la actualización de los registros de asistencia?",
+            "respuesta_esperada": "26 de noviembre de 2026",
+            "fuente_esperada": "acta_reunion_02.txt",
+            "respuesta": "La actualización de los registros de asistencia se completó el 26 de noviembre de 2026 [1].",
+            "fuentes": [
+                "acta_reunion_02.txt"
+            ],
+            "codigo_http": 200,
+            "latencia_segundos": 2.18,
+            "cumple_rendimiento": true,
+            "cumple_fuente": true,
+            "revision_factual": "pendiente",
+            "error": null
+        },
+        {
+            "id": "P08",
+            "pregunta": "¿Qué equipo debe revisar las actividades CORE pendientes?",
+            "respuesta_esperada": "Equipo de instrucción",
+            "fuente_esperada": "acta_reunion_02.txt",
+            "respuesta": "El equipo de instrucción es el responsable de revisar las actividades CORE pendientes [1].",
+            "fuentes": [
+                "acta_reunion_02.txt"
+            ],
+            "codigo_http": 200,
+            "latencia_segundos": 0.943,
+            "cumple_rendimiento": true,
+            "cumple_fuente": true,
+            "revision_factual": "pendiente",
+            "error": null
+        },
+        {
+            "id": "P09",
+            "pregunta": "¿Cuál es el plazo para preparar la planificación de la ceremonia de certificación?",
+            "respuesta_esperada": "Antes del 4 de diciembre de 2026",
+            "fuente_esperada": "acta_reunion_02.txt",
+            "respuesta": null,
+            "fuentes": [],
+            "codigo_http": null,
+            "latencia_segundos": 60.01,
+            "cumple_rendimiento": false,
+            "cumple_fuente": false,
+            "revision_factual": "pendiente",
+            "error": "ReadTimeout"
+        },
+        {
+            "id": "P10",
+            "pregunta": "¿Qué requisitos deben revisarse individualmente según las alertas del informe de avance?",
+            "respuesta_esperada": "Requisitos de certificación",
+            "fuente_esperada": "informe_avance_01.txt",
+            "respuesta": null,
+            "fuentes": [],
+            "codigo_http": null,
+            "latencia_segundos": 60.018,
+            "cumple_rendimiento": false,
+            "cumple_fuente": false,
+            "revision_factual": "pendiente",
+            "error": "ReadTimeout"
+        }
+    ]
+}
