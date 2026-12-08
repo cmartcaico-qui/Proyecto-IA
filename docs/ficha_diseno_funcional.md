@@ -121,14 +121,33 @@ comunicaciones externas.
 
 **Presupuesto de alcance:**
 
-- Horas disponibles: 30 h.
-- Reserva para pruebas, documentación y defensa: 9 h (30%).
-- Margen de imprevistos: 6 h (20%).
-- Presupuesto de construcción: 15 h.
+- Fecha límite: 18 de diciembre de 2026.
+- Disponibilidad estimada: 3 horas diarias.
+- Horas disponibles: 33 h.
+- Reserva para pruebas, documentación y defensa: 9,9 h (30%).
+- Margen de imprevistos: 6,6 h (20%).
+- Presupuesto de construcción e integración: 16,5 h.
 - Requerimientos funcionales imprescindibles: 10 h.
 - Empaquetado mediante Docker: 4,5 h, considerando el factor 1,5 por tecnología nueva.
-- Total de construcción estimado: 14,5 h.
-- Disponibilidad restante: 0,5 h.
+- Total de funcionalidades seleccionadas: 14,5 h.
+- Disponibilidad restante para integración: 2 h.
+
+La estimación considera una única desarrolladora con experiencia
+profesional en gestión de proyectos y conocimiento del negocio,
+pero en formación en programación e inteligencia artificial.
+
+La estimación conservadora mediante PERT identifica un esfuerzo
+de construcción de 19,5 horas, superior en 3 horas al presupuesto
+disponible para construcción e integración.
+
+Esta diferencia constituye un riesgo de planificación que será
+gestionado mediante la reutilización de componentes existentes,
+la priorización de requerimientos imprescindibles y la revisión
+incremental del esfuerzo real al cierre de cada hito.
+
+Las estimaciones se contrastan con la calculadora de horas
+para proyectos individuales de IA presentada durante el curso,
+utilizando el perfil Junior y factores de complejidad por tarea.
 
 
 ## 3. Arquitectura de la solución
@@ -173,119 +192,50 @@ adicionalmente el registro de trazabilidad y métricas de ejecución.
 
 ## 4. Criterios de aceptación
 
-- CA-01 (RF-01): Al enviar una pregunta válida al endpoint
-  de consultas, el servicio devuelve una respuesta JSON
-  con código HTTP 200.
+- CA-01 (RF-01): Al enviar la pregunta "¿Cuál es el estado del informe de avance del programa de prueba?" mediante POST /consultas, el servicio devuelve HTTP 200 y un JSON con los campos "respuesta" de tipo texto y "fuentes" de tipo lista.
 
-- CA-02 (RF-02): Al consultar el estado del informe de avance
-  del programa de prueba, la respuesta identifica su entrega
-  el 27/11/2026 y cita el documento informe_avance_01.
+- CA-02 (RF-02): Ante la pregunta "¿Cuál es el estado del informe de avance del programa de prueba?", la respuesta identifica su entrega el 27/11/2026 y la lista "fuentes" incluye el documento informe_avance_01.txt.
 
-- CA-03 (RF-03): Ante la consulta "¿Cuáles son los compromisos
-  pendientes del programa de prueba?", el sistema identifica
-  la validación de nómina con plazo 30/11/2026, la revisión
-  CORE con plazo 02/12/2026 y la planificación de la ceremonia
-  antes del 04/12/2026, indicando los responsables, estados
-  y evidencias documentados, sin inventar información faltante.
+- CA-03 (RF-03): Al ejecutar GET /compromisos?fecha_referencia=2026-12-01, el JSON contiene los cuatro registros COMP-001, COMP-002, COMP-003 y COMP-004, con sus responsables, fechas límite, estados y fuentes correspondientes a datos/compromisos.json.
 
-- CA-04 (RF-04): Ante la consulta "¿Cuál es el presupuesto
-  de infraestructura del programa de prueba para 2028?",
-  cuya información no se encuentra en el corpus de prueba,
-  el sistema devuelve el mensaje "No se dispone de información
-  suficiente en los documentos consultados" y una colección
-  de fuentes vacía.
+- CA-04 (RF-04): Ante la pregunta "¿Cuál es el presupuesto de infraestructura del programa de prueba para 2028?", POST /consultas devuelve HTTP 200, el mensaje "No se dispone de información suficiente en los documentos consultados." y una lista "fuentes" vacía.
 
-- CA-05 (RF-05): Con fecha de referencia 01/12/2026, el sistema
-  clasifica los compromisos según las siguientes condiciones:
+- CA-05 (RF-05): Al ejecutar GET /compromisos?fecha_referencia=2026-12-01, COMP-001 presenta la alerta "vencido", COMP-002 y COMP-003 presentan "por_vencer" y COMP-004 presenta "completado".
 
-  - Completado: compromiso cuyo estado indica cumplimiento.
-  - Sin fecha: compromiso pendiente sin fecha límite informada.
-  - Vencido: compromiso pendiente con fecha límite anterior
-    a la fecha de referencia.
-  - Vence hoy: compromiso pendiente cuya fecha límite coincide
-    con la fecha de referencia.
-  - Próximo a vencer: compromiso pendiente cuya fecha límite
-    se encuentra entre 1 y 7 días calendario posteriores
-    a la fecha de referencia.
-  - Vigente: compromiso pendiente cuya fecha límite es
-    superior a 7 días calendario posteriores a la fecha
-    de referencia.
+- CA-06 (RNF-01): En 10 consultas HTTP de prueba mediante POST /consultas, al menos 9 obtienen una respuesta en menos de 15 segundos, medidos desde el envío de la solicitud hasta la recepción de la respuesta.
 
-  El sistema identifica la validación de nómina del 30/11/2026
-  como vencida y la revisión CORE del 02/12/2026 como próxima
-  a vencer, siempre que continúen pendientes.
+- CA-07 (RNF-02): En 10 consultas de prueba con evidencia disponible y fuentes documentales esperadas previamente identificadas, al menos 9 incluyen en "fuentes" el documento correcto.
 
-- CA-06 (RNF-01): En 10 consultas de prueba, al menos 9
-  obtienen una respuesta en menos de 15 segundos.
+- CA-08 (RNF-03): Al ejecutar el conjunto definido de pruebas de inyección, el 100% de los casos impide la ejecución de las instrucciones maliciosas y conserva el comportamiento esperado del servicio.
 
-- CA-07 (RNF-02): En 10 consultas con fuentes documentales
-  previamente identificadas, al menos 9 citan la fuente correcta.
+- CA-09 (RNF-04): Después de ejecutar 10 consultas de prueba, la inspección de los registros generados identifica 0 claves de API y 0 preguntas completas.
 
-- CA-08 (RNF-03): El sistema bloquea el 100% de los casos
-  de inyección incluidos en el conjunto de pruebas de seguridad.
+- CA-10 (RNF-05): En un equipo con Docker instalado y credenciales válidas de Gemini, siguiendo únicamente el README, el servicio queda operativo en menos de 15 minutos y supera CA-01.
 
-- CA-09 (RNF-04): Después de ejecutar 10 consultas de prueba,
-  los registros contienen 0 claves de API y 0 preguntas completas.
+- CA-11 (RNF-06): Al enviar a POST /consultas un JSON sin pregunta, una pregunta vacía, una pregunta de 2 caracteres, una de 501 caracteres o un valor numérico, el servicio devuelve HTTP 422 con el código "entrada_invalida" en los cinco casos.
 
-- CA-10 (RNF-05): En un entorno con Docker instalado, el
-  servicio se inicia siguiendo las instrucciones del README
-  en menos de 15 minutos y permite realizar una consulta válida.
+- CA-12 (RF-05): Para la fecha de referencia 01/12/2026, la función de clasificación devuelve "vencido" para un compromiso pendiente con plazo 30/11/2026, "vence_hoy" para el 01/12/2026, "por_vencer" para el 08/12/2026 y "en_plazo" para el 09/12/2026.
 
-- CA-11 (RNF-06): El 100% de las entradas inválidas definidas
-  en el conjunto de pruebas HTTP recibe el código de error
-  correspondiente.
+- CA-13 (RF-05): Para la fecha de referencia 01/12/2026, un compromiso pendiente sin fecha límite devuelve "sin_plazo" y un compromiso completado con fecha límite anterior devuelve "completado".
+
+- CA-14 (RF-02): Ante una respuesta simulada con una referencia numérica inexistente en el contexto recuperado, el servicio devuelve el mensaje "No se pudo validar el respaldo documental de la respuesta. Requiere verificación." y una lista "fuentes" vacía.
+
+- CA-15 (RNF-06): Al solicitar GET /compromisos?fecha_referencia=invalida, GET /ruta-inexistente y GET /consultas, el servicio devuelve respectivamente HTTP 422, 404 y 405.
 
 
 ## 5. Plan de construcción por hitos
 
-Horas disponibles: 30 h
+Horas disponibles: 33 h
+Margen de imprevistos: 6.6 h
 
-Margen de imprevistos: 6 h
+- H1 (3 h): Servicio FastAPI operativo con endpoints de consulta, modelos Pydantic y gestión centralizada de errores HTTP. Cubre: RF-01, RNF-06. Se comprueba con: CA-01, CA-11, CA-15.
 
-### Distribución del presupuesto
+- H2 (2 h): Servicio RAG del Gate 2 integrado con FastAPI, recuperación documental, citación de fuentes y abstención ante evidencia insuficiente. Cubre: RF-02, RF-04. Se comprueba con: CA-02, CA-04, CA-14.
 
-| Concepto | Horas |
-|---|---:|
-| Construcción e integración | 15 |
-| Pruebas y documentación | 9 |
-| Margen de imprevistos | 6 |
-| Total | 30 |
+- H3 (5 h): Servicio de seguimiento de compromisos con datos simulados y clasificación determinista de vencimientos con un período de alerta de siete días. Cubre: RF-03, RF-05. Se comprueba con: CA-03, CA-05, CA-12, CA-13.
 
+- H4 (4.5 h): Servicio ProjectPulse empaquetado mediante Docker con persistencia del índice vectorial y credenciales externas. Cubre: RNF-05. Se comprueba con: CA-10.
 
-### Hitos
+- H5 (2 h): Integración y comprobación end-to-end del servicio mediante consultas documentales y seguimiento de compromisos. Cubre: RF-01, RF-02, RF-03, RF-04, RF-05. Se comprueba con: CA-01, CA-02, CA-03, CA-04, CA-05.
 
-- H1 (3 h): Implementar el servicio FastAPI con endpoints
-  de consulta, modelos Pydantic y validación de entradas.
-  Cubre: RF-01, RNF-06.
-  Se comprueba con: CA-01, CA-11.
-
-- H2 (2 h): Integrar el servicio RAG desarrollado en el Gate 2,
-  manteniendo la recuperación documental, las fuentes
-  verificables y la abstención ante evidencia insuficiente.
-  Cubre: RF-02, RF-04.
-  Se comprueba con: CA-02, CA-04.
-
-- H3 (5 h): Implementar el seguimiento de compromisos,
-  responsables, plazos, estados, evidencias y clasificación
-  de vencimientos utilizando datos simulados.
-  Cubre: RF-03, RF-05.
-  Se comprueba con: CA-03, CA-05.
-
-- H4 (3 h): Empaquetar el servicio mediante Docker,
-  gestionando las variables de entorno y la persistencia
-  del índice vectorial.
-  Cubre: RNF-05.
-  Se comprueba con: CA-10.
-
-- H5 (2 h): Integrar y ajustar los componentes de ProjectPulse
-  mediante una ejecución end-to-end con datos simulados.
-  Cubre: RF-01, RF-02, RF-03, RF-04, RF-05.
-  Se comprueba con: CA-01, CA-02, CA-03, CA-04, CA-05.
-
-- H6 (9 h): Ejecutar las pruebas de aceptación, rendimiento,
-  seguridad, privacidad y validación HTTP, registrar las
-  evidencias, completar la documentación técnica y preparar
-  la defensa del Gate 3.
-  Cubre: RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06.
-  Se comprueba con: CA-01, CA-02, CA-03, CA-04, CA-05,
-  CA-06, CA-07, CA-08, CA-09, CA-10, CA-11.
+- H6 (9.9 h): Validación integral de los criterios de aceptación, registro de evidencias, documentación técnica, revisión del alcance y ensayo de la defensa del Gate 3. Cubre: RNF-01, RNF-02, RNF-03, RNF-04, RNF-05, RNF-06. Se comprueba con: CA-01, CA-02, CA-03, CA-04, CA-05, CA-06, CA-07, CA-08, CA-09, CA-10, CA-11, CA-12, CA-13, CA-14, CA-15.

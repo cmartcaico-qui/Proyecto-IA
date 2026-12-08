@@ -1,0 +1,27 @@
+
+flowchart LR
+    A["H1 — FastAPI<br/>3.17 h"]
+    B["H2 — Integración RAG<br/>2.33 h"]
+    C["H3 — Compromisos<br/>4.17 h"]
+    D["H4 — Docker<br/>6.50 h"]
+    E["H5 — Integración final<br/>3.33 h"]
+    F["H6b — Pruebas y defensa finales<br/>6.90 h"]
+    G["H6a — Documentación inicial<br/>3.00 h"]
+
+    A --> B
+    A --> C
+    B --> D
+    C --> D
+    D --> E
+    E --> F
+    G --> F
+
+    classDef critica fill:#FBE4D7,stroke:#C86A37,color:#8C3C17,stroke-width:2px
+    classDef holgura fill:#E5E9EF,stroke:#88929F,color:#455468
+    classDef apoyo fill:#DCEAFE,stroke:#2563EB,color:#1E3A8A
+
+    class A,C,D,E,F critica
+    class B holgura
+    class G apoyo
+
+    linkStyle 1,3,4,5 stroke:#C86A37,stroke-width:3px
