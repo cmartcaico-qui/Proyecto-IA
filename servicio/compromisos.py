@@ -74,3 +74,17 @@ def listar_compromisos(
         resultado.append(registro)
 
     return resultado
+
+def obtener_compromiso(
+    compromiso_id: str,
+    fecha_referencia: date | None = None
+) -> dict | None:
+
+    compromisos = listar_compromisos(fecha_referencia)
+
+    for compromiso in compromisos:
+
+        if compromiso["id"] == compromiso_id:
+            return compromiso
+
+    return None

@@ -1,0 +1,10 @@
+{
+  "codigo": "entrada_invalida",
+  "mensaje": "La petición no cumple el formato esperado.",
+  "campos": [
+    {
+      "campo": "pregunta",
+      "problema": "Debe contener al menos 3 caracteres."
+    }
+  ]
+}

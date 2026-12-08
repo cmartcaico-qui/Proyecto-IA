@@ -1,0 +1,13 @@
+{
+  "id": "COMP-001",
+  "proyecto": "Programa educativo de prueba",
+  "compromiso": "Validación de nómina de estudiantes habilitados",
+  "responsable": "Coordinación del proyecto",
+  "fecha_limite": "2026-11-30",
+  "estado": "pendiente",
+  "fuentes": [
+    "acta_reunion_01.txt",
+    "informe_avance_01.txt"
+  ],
+  "alerta": "vencido"
+}

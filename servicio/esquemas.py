@@ -52,3 +52,41 @@ class Compromiso(BaseModel):
         "sin_plazo",
         "completado"
     ]
+
+# Modelo de respuesta para el estado del servicio.
+class EstadoServicio(BaseModel):
+
+    estado: Literal["ok"] = Field(
+        description="Estado de disponibilidad de ProjectPulse."
+    )
+
+# Modelo común para los errores HTTP.
+class ErrorRespuesta(BaseModel):
+
+    codigo: str = Field(
+        description="Código identificador del error.",
+        examples=["no_encontrado"]
+    )
+
+    mensaje: str = Field(
+        description="Descripción del error para el usuario."
+    )
+
+# Detalle de los campos que no superan la validación.
+class CampoInvalido(BaseModel):
+
+    campo: str = Field(
+        description="Nombre del campo inválido.",
+        examples=["pregunta"]
+    )
+
+    problema: str = Field(
+        description="Motivo del error de validación."
+    )
+
+# Modelo específico para los errores HTTP 422.
+class ErrorValidacion(ErrorRespuesta):
+
+    campos: list[CampoInvalido] = Field(
+        description="Lista de campos que presentan errores."
+    )
