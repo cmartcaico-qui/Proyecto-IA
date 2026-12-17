@@ -1,0 +1,42 @@
+# Control de versiones
+.git
+.gitignore
+
+# Entornos virtuales
+.venv/
+.venv_gate2_verificacion/
+venv/
+env/
+
+# Credenciales y configuraciones locales
+.env
+.env.*
+
+# Cachés y archivos compilados
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+**/.DS_Store
+**/Thumbs.db
+
+# Logs y trazas
+**/*.log
+**/*.jsonl
+**/logs_projectpulse.jsonl.*
+
+# Bases vectoriales locales
+**/chroma_db/
+**/vectorstore_*/
+
+# Pruebas y documentación
+tests/
+**/test_*.py
+docs/
+
+# Clientes externos
+cliente.py
+cliente_externo.py
