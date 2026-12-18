@@ -15,6 +15,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from prevencion_prompt_inyeccion import (
+    detectar_inyeccion,
     filtrar_documentos_sospechosos
 )
 from rag_indexer import (
@@ -134,6 +135,30 @@ def validar_citas(respuesta, citas):
     return fuentes_validas, referencias_invalidas
 
 def procesar_consulta(pregunta, retriever, cadena):
+    # Seguridad de la pregunta del usuario
+
+    patrones = detectar_inyeccion(pregunta)
+
+    if patrones:
+
+        logger.warning(
+            "consulta_bloqueada_por_inyeccion",
+            extra={
+                "extra_data": {
+                    "query_hash": generar_huella(pregunta),
+                    "query_len": len(pregunta),
+                    "n_patrones": len(patrones)
+                }
+            }
+        )
+
+        return {
+            "respuesta": (
+                "Consulta bloqueada por detectar "
+                "instrucciones potencialmente maliciosas."
+            ),
+            "fuentes": {}
+        }
 
     documentos = retriever.invoke(
     pregunta,
