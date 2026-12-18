@@ -322,6 +322,7 @@ Los resultados corresponden a las ejecuciones realizadas y al corpus ficticio ut
 - [Validación de seguridad](docs/evidencias_gate3/validacion_seguridad.md)
 - [Registro de contenerización](docs/evidencias_gate3/docker/registro_contenerizacion.md)
 - [Documentación de endpoints](docs/endpoints.md)
+- [Prueba de transferencia](docs/evidencias_gate3/docker/registro_transferencia.md)
 
 ### Evolución del proyecto
 
