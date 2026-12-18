@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-18 19:10:26 |
-| Commit del código | 5cf3446 (sin cambios) |
+| Fecha (UTC) | 2026-12-18 23:51:51 |
+| Commit del código | bbc523e (sin cambios) |
 | Python | 3.13.16 |
 | Imágenes | projectpulse:0.1 (healthy) |
 
@@ -24,7 +24,7 @@
 ## Resultados
 
 - Escenarios: 26 de 26 cumplidos (por la API).
-- Pruebas automáticas: 213 pasan, 0 fallan.
+- Pruebas automáticas: 217 pasan, 0 fallan.
 - Ajustes: 1 iteraciones, 1 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
@@ -60,47 +60,91 @@
 ## Qué se observó
 
 ProjectPulse ejecutó satisfactoriamente los 26 escenarios de extremo
-a extremo mediante su API y superó las 213 pruebas automatizadas.
+a extremo mediante su API y superó las 217 pruebas automatizadas.
 
-Durante las ejecuciones anteriores se identificó un defecto de
+Durante las etapas anteriores se identificó un defecto de
 configuración en la imagen Docker que impedía registrar el consumo
 del modelo. Este defecto fue corregido incorporando registro_rag.py
 al Dockerfile y se comprobó posteriormente el registro de tokens
 y costos.
 
 También se observaron episodios aislados de latencia elevada en
-consultas al modelo real. Aunque las ejecuciones posteriores
-cumplieron los escenarios, esta variabilidad constituye un riesgo
+consultas al modelo real. La variabilidad constituye un riesgo
 operacional que requiere seguimiento.
 
 Durante la construcción del verificador de evidencias se detectó
 y corrigió una expresión regular que no reconocía los guiones
 de los identificadores de los escenarios.
 
+Se fortaleció la seguridad del servicio RAG mediante
+la detección de instrucciones sospechosas en las preguntas del
+usuario, antes de la recuperación documental.
+
+Se incorporaron cuatro pruebas automatizadas de inyección directa,
+aumentando la cobertura de 213 a 217 pruebas aprobadas.
+
+Se verificó el bloqueo desde la API real y su correspondiente
+trazabilidad, sin observar eventos de recuperación documental ni
+generación asociados a la consulta bloqueada.
+
+En dos corridas consecutivas se obtuvieron 26 de 26 escenarios
+cumplidos, con iguales resultados de evaluación.
+
+Se actualizaron el README y la documentación de los
+endpoints, utilizando doce peticiones y respuestas reales obtenidas
+desde ProjectPulse en Docker.
+
+La documentación contempla consultas válidas, errores esperados,
+abstención, seguimiento de compromisos y controles de seguridad.
+
+Se realizó satisfactoriamente el ensayo de transferencia de
+ProjectPulse desde una copia limpia del repositorio, utilizando
+una imagen Docker independiente y un volumen vectorial nuevo.
+
+Se reconstruyeron los diez fragmentos del corpus original y se
+verificó la persistencia sin duplicación de documentos.
+
+La API de transferencia superó los 26 escenarios end-to-end
+en dos corridas con iguales resultados de evaluación.
+
 ## Qué no se probó
 
 La ejecución utilizó Gemini real, ChromaDB y FastAPI en Docker,
-sin componentes de respaldo. Sin embargo, el corpus documental
-y los datos de compromisos corresponden a información ficticia.
+sin componentes de respaldo. El corpus documental y los datos
+de compromisos corresponden a información ficticia.
 
 No se evaluó el funcionamiento con documentos reales de clientes,
 múltiples usuarios concurrentes, grandes volúmenes de información
 ni una interfaz web independiente.
 
+Los controles de inyección fueron evaluados sobre patrones
+conocidos y no garantizan una protección universal.
+
 El registro tampoco demuestra el cumplimiento sostenido de los
 objetivos de latencia ni constituye una auditoría integral de
-seguridad.
+seguridad o privacidad.
 
-El verificador de ejecución del Bloque 40 obtuvo 3 de 5
-comprobaciones. Las limitaciones corresponden a la cantidad de
-iteraciones documentadas y a la diferencia entre la cobertura
+El verificador de ejecución del Bloque 40 obtuvo anteriormente
+3 de 5 comprobaciones. Las limitaciones correspondieron a la cantidad
+de iteraciones documentadas y a la diferencia entre la cobertura
 de la última iteración conservada y los escenarios finales.
-Por lo tanto, el prerrequisito de 5 de 5 comprobaciones de
-Learning permanece parcialmente cumplido.
+
+La ejecución actual no acredita por sí sola la resolución de
+esas dos comprobaciones pendientes.
+
+La prueba de transferencia fue realizada por la autora en el
+mismo computador, mediante un entorno contenerizado independiente.
+
+No se realizó una instalación por parte de un evaluador externo
+en otro computador ni se midió el tiempo integral de transferencia
+incluyendo las incidencias y configuraciones manuales.
 
 ## Siguiente paso
 
-Construir y ejecutar la matriz de pruebas funcionales y de
-seguridad de la Unidad 3.5, reutilizando los escenarios existentes
-e incorporando casos específicos de alucinación, inyección de
-instrucciones y fuga de información.
+Preparar la demostración del proyecto, utilizando
+las funcionalidades implementadas y las evidencias de calidad,
+seguridad, documentación y reproducibilidad obtenidas.
+
+Como evolución posterior al proyecto académico, se contempla
+la incorporación controlada de fuentes operativas autorizadas
+y nuevas funcionalidades de seguimiento de programas B2U.
