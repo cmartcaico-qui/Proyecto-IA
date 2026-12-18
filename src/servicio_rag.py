@@ -1,11 +1,13 @@
 import re
 import uuid
+from functools import lru_cache
 
 from logs_rag import (
     logger,
     trace_id_var,
     generar_huella,
-    HandlerDeTrazabilidad
+    HandlerDeTrazabilidad,
+    configurar_logger
 )
 from pathlib import Path
 from dotenv import load_dotenv
@@ -23,66 +25,76 @@ from registro_prompts import RegistroDePrompts
 
 from time import perf_counter
 
-load_dotenv()
-
 # Configuración
+
 BASE_DIR = Path(__file__).resolve().parent
+
 CARPETA_DB = BASE_DIR / "vectorstore_projectpulse"
 
-# Cargar el índice persistido
-vs = cargar_vectorstore(str(CARPETA_DB))
 
-# Configurar el retriever
+@lru_cache(maxsize=1)
+def obtener_componentes_rag():
 
-# Recuperación de fragmentos documentales.
-# Ajuste experimental.
-retriever = vs.as_retriever(
-    search_kwargs={"k": 6}
-)
+    # Cargar configuración y habilitar trazabilidad
+    load_dotenv()
+    configurar_logger()
 
-"""
-retriever = vs.as_retriever(
-    search_kwargs={"k": 11}
-)
-"""
-# Configurar el modelo
-modelo = ChatGoogleGenerativeAI(
-    model="gemini-3.1-flash-lite",
-    temperature=0
-)
+    # Cargar el indice persistido
+    vs = cargar_vectorstore(str(CARPETA_DB))
 
-# Recuperar la última versión aprobada
+    # Recuperación de fragmentos documentales
+    # Ajuste experimental: k=6
 
-registro = RegistroDePrompts()
-
-version_activa = registro.ultima_aprobada(
-    "prompt_rag_projectpulse"
-)
-
-# Impedir la ejecución sin un prompt autorizado
-
-if version_activa is None:
-    raise RuntimeError(
-        "No existe un prompt aprobado para ProjectPulse"
+    retriever = vs.as_retriever(
+        search_kwargs={"k": 6}
     )
 
-PROMPT_SISTEMA = version_activa["texto"]
+    """
+    retriever = vs.as_retriever(
+        search_kwargs={"k": 11}
+    )
+    """
 
-print("Versión del prompt:", version_activa["nota"])
-print("Huella del prompt:", version_activa["huella"])
-print("Estado del prompt:", version_activa["estado"])
-print("Aprobado por:", version_activa["aprobado_por"])
+    # Configurar el modelo
 
-# Plantilla del prompt
+    modelo = ChatGoogleGenerativeAI(
+        model="gemini-3.1-flash-lite",
+        temperature=0
+    )
 
-prompt = ChatPromptTemplate.from_messages([
-    (
-        "system",
-        PROMPT_SISTEMA
-    ),
-    (
-        "human",
-        """
+    # Recuperar la última versión aprobada
+
+    registro = RegistroDePrompts()
+
+    version_activa = registro.ultima_aprobada(
+        "prompt_rag_projectpulse"
+    )
+
+    # Impedir la ejecución sin un prompt autorizado
+
+    if version_activa is None:
+
+        raise RuntimeError(
+            "No existe un prompt aprobado para ProjectPulse"
+        )
+
+    PROMPT_SISTEMA = version_activa["texto"]
+
+    print("Versión del prompt:", version_activa["nota"])
+    print("Huella del prompt:", version_activa["huella"])
+    print("Estado del prompt:", version_activa["estado"])
+    print("Aprobado por:", version_activa["aprobado_por"])
+
+    # Plantilla del prompt
+
+    prompt = ChatPromptTemplate.from_messages([
+        (
+            "system",
+            PROMPT_SISTEMA
+        ),
+        (
+            "human",
+            """
         Contexto documental:
 
         {contexto}
@@ -91,11 +103,14 @@ prompt = ChatPromptTemplate.from_messages([
 
         {pregunta}
         """
-    )
-])
+        )
+    ])
 
-# Construir la cadena
-cadena = prompt | modelo | StrOutputParser()
+    # Construir la cadena
+
+    cadena = prompt | modelo | StrOutputParser()
+
+    return retriever, cadena, version_activa
 
 def validar_citas(respuesta, citas):
 
@@ -118,7 +133,7 @@ def validar_citas(respuesta, citas):
 
     return fuentes_validas, referencias_invalidas
 
-def procesar_consulta(pregunta):
+def procesar_consulta(pregunta, retriever, cadena):
 
     documentos = retriever.invoke(
     pregunta,
@@ -255,6 +270,15 @@ def responder_consulta(pregunta):
 
     try:
 
+        # Habilitar trazabilidad
+        configurar_logger()
+
+        # Obtener los componentes reales del RAG
+
+        retriever, cadena, version_activa = (
+            obtener_componentes_rag()
+        )
+
         logger.info(
             "consulta_inicio",
             extra={
@@ -265,9 +289,14 @@ def responder_consulta(pregunta):
             }
         )
 
-        resultado = procesar_consulta(pregunta)
+        resultado = procesar_consulta(
+            pregunta,
+            retriever,
+            cadena
+        )
 
         # Calcular latencia en milisegundos
+
         latencia_ms = round(
             (perf_counter() - inicio) * 1000,
             2
@@ -307,6 +336,7 @@ def responder_consulta(pregunta):
     finally:
 
         trace_id_var.reset(token)
+
 
 if __name__ == "__main__":
 

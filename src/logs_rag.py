@@ -48,24 +48,44 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, ensure_ascii=False)
 
 #Configuración de mi logger
+
 logger = logging.getLogger("rag_pipeline")
-logger.setLevel(logging.INFO)
-handler = logging.StreamHandler(sys.stdout) #Imprima los eventos que se están registrando
-handler.setFormatter(JsonFormatter()) #Establezco el formato
 
 BASE_DIR = Path(__file__).resolve().parent
 
 RUTA_LOGS = BASE_DIR / "logs_projectpulse.jsonl"
 
-archivo_handler = RotatingFileHandler(
-    RUTA_LOGS,
-    maxBytes=5_000_000,
-    backupCount=3,
-    encoding="utf-8"
-)
-archivo_handler.setFormatter(JsonFormatter())
-logger.handlers = [handler, archivo_handler]
-logger.propagate = False #Evita que los logs se dupliquen
+
+def configurar_logger():
+
+    # Evitar inicializaciones repetidas
+    if logger.handlers:
+        return logger
+
+    logger.setLevel(logging.INFO)
+
+    # Salida por terminal
+    handler = logging.StreamHandler(sys.stdout)
+    handler.setFormatter(JsonFormatter())
+
+    # Salida a archivo con rotacion
+    archivo_handler = RotatingFileHandler(
+        RUTA_LOGS,
+        maxBytes=5_000_000,
+        backupCount=3,
+        encoding="utf-8"
+    )
+
+    archivo_handler.setFormatter(JsonFormatter())
+
+    logger.handlers = [
+        handler,
+        archivo_handler
+    ]
+
+    logger.propagate = False
+
+    return logger
 
 #No queremos guardar la información en crudo, sino que buscamos "esconderla"
 #Genera una huella (hash sha 256 truncado) para poder detectar duplicados o cambios en mis documentos
@@ -279,6 +299,7 @@ def preparar_contexto_seguro(chunks):
 
 #Cadena: contexto (retriever + formateo_contexto) | prompt | chat_model | StrOutputParser
 def ejecutar_consulta(vectorstore, pregunta: str, k: int=3):
+    configurar_logger()
     token = trace_id_var.set(f"trace-{uuid.uuid4().hex[:8]}")  #creando un identificador único de 8 caracteres
     try:
         retriever = vectorstore.as_retriever(search_kwargs={"k": k})

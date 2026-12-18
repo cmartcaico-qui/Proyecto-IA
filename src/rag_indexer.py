@@ -6,7 +6,6 @@ from langchain_google_genai import GoogleGenerativeAIEmbeddings #embedding de Ge
 from langchain_chroma import Chroma #Chroma = vector store
 from langchain_core.documents import Document
 
-load_dotenv()
 """
 Auditar localmente que no haya chunks vacíos ni duplicados antes de gastar tokens en embeddings
 """
@@ -96,6 +95,7 @@ def indexar_corpus(
     #verificar_integridad(chunks, corpus)
 
     #Embedding
+    load_dotenv()
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
 
     ids = (
@@ -117,6 +117,7 @@ def indexar_corpus(
 Función que abre/carga la carpeta existente del disco para leerla. NO GASTO TOKENS
 """
 def cargar_vectorstore(persist_directory):
+    load_dotenv()
     embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
     return Chroma(persist_directory=persist_directory, embedding_function=embeddings)
 
