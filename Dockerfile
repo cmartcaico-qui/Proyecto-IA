@@ -19,6 +19,7 @@ COPY servicio/ ./servicio/
 COPY src/servicio_rag.py \
      src/rag_indexer.py \
      src/logs_rag.py \
+     src/registro_rag.py \
      src/registro_prompts.py \
      src/prevencion_prompt_inyeccion.py \
      src/indexar_projectpulse.py \
