@@ -5,8 +5,8 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-18 23:51:51 |
-| Commit del código | bbc523e (sin cambios) |
+| Fecha (UTC) | 2026-12-19 02:35:25 |
+| Commit del código | a97bc75 (sin cambios) |
 | Python | 3.13.16 |
 | Imágenes | projectpulse:0.1 (healthy) |
 
@@ -24,8 +24,8 @@
 ## Resultados
 
 - Escenarios: 26 de 26 cumplidos (por la API).
-- Pruebas automáticas: 217 pasan, 0 fallan.
-- Ajustes: 1 iteraciones, 1 conservadas (ver docs/bitacora_ajustes.md).
+- Pruebas automáticas: 232 pasan, 0 fallan.
+- Ajustes: 3 iteraciones, 3 conservadas (ver docs/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
 |---|---|---|
@@ -60,7 +60,7 @@
 ## Qué se observó
 
 ProjectPulse ejecutó satisfactoriamente los 26 escenarios de extremo
-a extremo mediante su API y superó las 217 pruebas automatizadas.
+a extremo mediante su API y superó las 232 pruebas automatizadas.
 
 Durante las etapas anteriores se identificó un defecto de
 configuración en la imagen Docker que impedía registrar el consumo
@@ -107,6 +107,32 @@ verificó la persistencia sin duplicación de documentos.
 La API de transferencia superó los 26 escenarios end-to-end
 en dos corridas con iguales resultados de evaluación.
 
+Posteriormente se incorporó la delimitación explícita del
+contexto documental y se amplió la cobertura de detección
+de inyecciones, alcanzando nueve pruebas automatizadas
+de inyección directa y cinco variantes adicionales
+validadas mediante la API real.
+
+Se implementó un mecanismo de observabilidad consolidada
+por consulta, con latencias por etapa, tokens, costos
+estimados y clasificación de resultados.
+
+Se verificó la generación de tres registros JSONL para
+tres consultas reales y la conservación de ambos archivos
+de observabilidad tras recrear el contenedor Docker.
+
+Se incorporó el endpoint /salud como alias de /health
+y se comprobó su disponibilidad y documentación OpenAPI.
+
+La auditoría de 468 objetos Git no detectó coincidencias
+con los patrones de credenciales evaluados. Se comprobó
+también la separación de las credenciales respecto de
+la imagen Docker y su disponibilidad durante la ejecución.
+
+La ejecución actual registra 232 pruebas aprobadas,
+26 escenarios end-to-end cumplidos y tres iteraciones
+de ajuste conservadas.
+
 ## Qué no se probó
 
 La ejecución utilizó Gemini real, ChromaDB y FastAPI en Docker,
@@ -124,13 +150,23 @@ El registro tampoco demuestra el cumplimiento sostenido de los
 objetivos de latencia ni constituye una auditoría integral de
 seguridad o privacidad.
 
-El verificador de ejecución del Bloque 40 obtuvo anteriormente
-3 de 5 comprobaciones. Las limitaciones correspondieron a la cantidad
-de iteraciones documentadas y a la diferencia entre la cobertura
-de la última iteración conservada y los escenarios finales.
+El verificador de ejecución mejoró de
+3 de 5 a 4 de 5 comprobaciones cumplidas.
 
-La ejecución actual no acredita por sí sola la resolución de
-esas dos comprobaciones pendientes.
+El criterio EJE-5 fue satisfecho al comprobar la
+repetibilidad y la coherencia con la bitácora actualizada.
+
+El criterio EJE-2 permanece incumplido porque las mejoras
+realizadas no aumentaron la cantidad de escenarios
+funcionales aprobados, que ya era de 26 de 26.
+
+El registro de observabilidad almacena la huella de
+la pregunta en lugar de su contenido íntegro, como
+decisión de privacidad respecto del requerimiento R12.
+
+Los costos de generación y embeddings son estimados.
+La revisión de secretos no constituye una certificación
+integral de seguridad.
 
 La prueba de transferencia fue realizada por la autora en el
 mismo computador, mediante un entorno contenerizado independiente.
