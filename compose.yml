@@ -13,6 +13,15 @@ services:
       - chroma:/app/src/vectorstore_projectpulse
       - logs:/app/logs
 
+  frontend:
+    build: ./frontend
+    image: projectpulse-frontend:0.1
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   chroma:
     external: true

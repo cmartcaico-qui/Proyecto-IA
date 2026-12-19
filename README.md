@@ -29,7 +29,10 @@ La solución corresponde a un MVP académico desarrollado con datos ficticios, i
 - Registro de latencias por etapa, tokens y costos estimados de generación y embeddings.
 - Observabilidad consolidada mediante un registro JSONL por consulta RAG.
 - Persistencia de registros de observabilidad mediante un volumen Docker.
-- Despliegue local mediante Docker Compose.
+- Dashboard web de seguimiento de compromisos y alertas.
+- Asistente documental integrado en una interfaz web.
+- Búsqueda, filtros e indicadores dinámicos de compromisos.
+- Despliegue local de frontend y backend mediante Docker Compose.
 - Pruebas automatizadas y escenarios end-to-end.
 
 ## 3. Arquitectura
@@ -38,9 +41,12 @@ La solución corresponde a un MVP académico desarrollado con datos ficticios, i
 
 ```mermaid
 flowchart LR
-    U[Usuario o cliente HTTP] --> A[FastAPI]
+    U[Usuario] --> F[Frontend HTML y JavaScript]
+    F --> N[Nginx - puerto 8081]
+    N --> A[FastAPI - puerto 8000]
+    HTTP[Cliente HTTP] --> A
 
-    subgraph Docker[Contenedor ProjectPulse]
+    subgraph Docker[Contenedor backend ProjectPulse]
         A --> R[Servicio RAG - LangChain]
         A --> C[Gestion de compromisos]
         R --> V[Retriever ChromaDB]
@@ -59,7 +65,10 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    A[Usuario o cliente HTTP] --> B[FastAPI]
+    A[Usuario] --> UI[Frontend web]
+    UI --> NGINX[Nginx]
+    NGINX --> B[FastAPI]
+    HTTP[Cliente HTTP] --> B
     B --> C[Validacion Pydantic]
     C --> D[Consultas documentales]
     C --> E[Gestion de compromisos]
@@ -79,6 +88,7 @@ flowchart TD
     Q --> R[Respuesta HTTP]
     O --> R
     H --> R
+    R --> UI
 ```
 
 La recuperación documental y la generación de respuestas utilizan Gemini y ChromaDB. La clasificación de vencimientos se realiza mediante reglas deterministas de Python.
@@ -109,7 +119,10 @@ desarrollados anteriormente se conservan como antecedentes.
 |---|---|
 | Lenguaje | Python 3.13.16 |
 | API REST | FastAPI |
-| Servidor | Uvicorn |
+| Servidor backend | Uvicorn |
+| Frontend | HTML, Tailwind CSS y JavaScript |
+| Servidor web y proxy inverso | Nginx |
+| Prototipado visual | Google Stitch |
 | Validación | Pydantic |
 | Modelo generativo | gemini-3.1-flash-lite |
 | Embeddings | gemini-embedding-001 |
@@ -128,6 +141,11 @@ desarrollados anteriormente se conservan como antecedentes.
 
 ```text
 Proyecto-IA/
+├── frontend/
+│   ├── index.html
+│   ├── app.js
+│   ├── nginx.conf
+│   └── Dockerfile
 ├── servicio/
 ├── src/
 │   ├── corpus_projectpulse/
@@ -137,7 +155,8 @@ Proyecto-IA/
 │   ├── indexar_projectpulse.py
 │   ├── prevencion_prompt_inyeccion.py
 │   ├── logs_rag.py
-│   └── metricas_consulta.py├── datos/
+│   └── metricas_consulta.py
+├── datos/
 ├── tests/
 │   └── parciales/
 ├── docs/
@@ -163,7 +182,7 @@ Proyecto-IA/
 - Docker Desktop o Docker Engine con Docker Compose.
 - Conexión a Internet.
 - Una API key válida de Gemini.
-- Puerto local 8000 disponible.
+- Puertos locales 8000 y 8081 disponibles.
 
 ### Paso 1. Clonar el repositorio
 
@@ -195,7 +214,7 @@ Docker Compose crea automáticamente un segundo volumen,
 projectpulse_logs, destinado a conservar los archivos JSONL
 de observabilidad.
 
-### Paso 4. Construir la imagen
+### Paso 4. Construir las imágenes
 
 ```bash
 docker compose config --quiet
@@ -224,6 +243,7 @@ docker compose up -d --wait --wait-timeout 120
 docker compose ps
 curl http://127.0.0.1:8000/health
 curl http://127.0.0.1:8000/salud
+curl http://127.0.0.1:8081/api/salud
 ```
 
 Respuesta esperada:
@@ -232,7 +252,18 @@ Respuesta esperada:
 {"estado":"ok"}
 ```
 
-### Paso 8. Acceder a la API
+### Paso 8. Acceder a ProjectPulse
+
+Interfaz web de seguimiento y consultas documentales:
+
+http://127.0.0.1:8081
+
+El frontend se comunica con FastAPI mediante Nginx.
+La credencial de Gemini permanece en el backend.
+
+![Dashboard ProjectPulse](docs/evidencias_gate3/frontend/01_dashboard.png)
+
+### Acceso directo a la API
 
 Documentación interactiva Swagger:
 
@@ -380,7 +411,9 @@ python ejecutar_escenarios.py --dos-veces
 
 ### Últimos resultados verificados
 
-Fecha: 18 de diciembre de 2026.
+Validaciones iniciales: 18 de diciembre de 2026.
+
+Regresión tras incorporar el frontend: 19 de diciembre de 2026.
 
 | Indicador | Resultado |
 |---|---|
@@ -397,7 +430,9 @@ Fecha: 18 de diciembre de 2026.
 | Indexación repetida sin duplicación | Validada |
 | Endpoints de disponibilidad | 2/2 |
 | Auditoría de secretos | 0 coincidencias en 468 objetos Git revisados |
-| Disponibilidad en Docker | Healthy |
+| Disponibilidad del backend en Docker | Healthy |
+| Frontend Docker y comunicación con API | Validado |
+| Pruebas funcionales manuales del frontend | 6 de 6 verificadas |
 
 Se mantiene una advertencia de obsolescencia de RunnableWithMessageHistory de LangChain, sin fallos en las pruebas evaluadas.
 
@@ -424,6 +459,7 @@ Los resultados corresponden a las ejecuciones realizadas y al corpus ficticio ut
 - [Validación de recuperación R6](docs/evidencias_gate3/validacion_recuperacion.md)
 - [Validación de secretos R10](docs/evidencias_gate3/validacion_secretos.md)
 - [Validación de observabilidad R12](docs/evidencias_gate3/validacion_observabilidad.md)
+- [Validación del frontend](docs/evidencias_gate3/validacion_frontend.md)
 - [Matriz de cumplimiento R1–R13](docs/evidencias_gate3/matriz_cumplimiento.md)
 
 ### Evolución del proyecto
@@ -440,7 +476,9 @@ Las evidencias históricas conservan los resultados y configuraciones de sus res
 - Validación de referencias sin verificación semántica completa de todas las afirmaciones.
 - Persistencia documental basada en nombres de archivos.
 - Gestión de compromisos mediante datos simulados.
-- Sin interfaz gráfica propia, además de Swagger para pruebas.
+- Interfaz web de consulta y seguimiento, sin edición de compromisos.
+- Validación manual del frontend en Chrome, sin pruebas automatizadas de navegador.
+- Dependencia de recursos visuales externos de Tailwind CSS y fuentes.
 - Sin autenticación de usuarios ni exposición pública.
 - Notificaciones automáticas aún no implementadas.
 - Sin integración operativa con Google Workspace o Slack.
@@ -457,7 +495,7 @@ ProjectPulse no modifica sistemas externos ni ejecuta acciones operativas autón
 
 - Integración controlada con fuentes documentales autorizadas.
 - Seguimiento de múltiples programas educativos.
-- Semáforos y checklists de gestión.
+- Ampliación de semáforos y checklists para múltiples proyectos.
 - Generación asistida de informes de avance.
 - Notificaciones de compromisos y vencimientos.
 - Integración con Google Workspace y Slack.

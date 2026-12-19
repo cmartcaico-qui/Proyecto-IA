@@ -12,17 +12,17 @@
 
 | ID | Requerimiento | Implementación y evidencia | Estado |
 |---|---|---|---|
-| R1 | Aplicación funcional | Instalación mediante README, ejecución Docker, prueba de transferencia y 26 escenarios end-to-end cumplidos. | Validado |
+| R1 | Aplicación funcional | Instalación mediante README, ejecución Docker, prueba de transferencia, dashboard web funcional y 26 escenarios end-to-end cumplidos. | Validado |
 | R2 | Uso de LangChain | ChatGoogleGenerativeAI, ChatPromptTemplate, retriever, cadenas LCEL y StrOutputParser. | Cumplido |
 | R3 | Al menos dos técnicas de integración | Cadenas LCEL y RAG integrados en el servicio operativo. Prototipos de agentes desarrollados como antecedentes. | Cumplido |
 | R4 | Llamada al LLM con prompts | Separación de roles system y human, prompt aprobado y procesamiento de respuesta como texto. | Validado |
-| R5 | Prevención de prompt injection | Separación de roles, delimitación explícita y detección previa de patrones sospechosos. Pruebas automatizadas y ataques bloqueados mediante API. | Validado |
+| R5 | Prevención de prompt injection | Separación de roles, delimitación explícita y detección previa de patrones sospechosos. Pruebas automatizadas y ataques bloqueados mediante API e interfaz web. | Validado |
 | R6 | Corpus, indexación y búsqueda | Tres documentos simulados, diez chunks persistidos, indexación repetida sin duplicación y búsqueda semántica con seis fragmentos recuperados. | Validado |
-| R7 | API | FastAPI, endpoints /salud y /health, consultas RAG, gestión de compromisos, Pydantic, errores JSON y documentación OpenAPI. | Validado |
-| R8 | Pruebas | 232 pruebas automatizadas aprobadas. Los casos unitarios de procesamiento utilizan componentes simulados. Las ejecuciones end-to-end se realizan por separado. | Validado |
-| R9 | Documentación | README de instalación, arquitectura de componentes, flujo de consulta, decisiones técnicas y documentación de endpoints. | Cumplido |
+| R7 | API | FastAPI, endpoints /salud y /health, consultas RAG, gestión de compromisos, Pydantic, errores JSON, documentación OpenAPI e integración del frontend mediante Nginx. | Validado |
+| R8 | Pruebas | 232 pruebas automatizadas aprobadas. Los casos unitarios de procesamiento utilizan componentes simulados. Las ejecuciones end-to-end se realizan por separado. Seis comprobaciones manuales del frontend documentadas. | Validado |
+| R9 | Documentación | README de instalación, arquitectura de componentes, flujo de consulta, decisiones técnicas, documentación de endpoints y registro de validación del frontend. | Cumplido |
 | R10 | Manejo de secretos | Credenciales excluidas de Git y de la imagen Docker. Plantilla sin valores sensibles. Auditoría de 468 objetos Git sin coincidencias con los patrones evaluados. | Validado dentro del alcance evaluado |
-| R11 | Docker | Dockerfile, Docker Compose, usuario sin privilegios y volúmenes independientes para ChromaDB y observabilidad. | Validado |
+| R11 | Docker | Dockerfiles de backend y frontend, Docker Compose, usuario sin privilegios en el backend, Nginx y volúmenes independientes para ChromaDB y observabilidad. | Validado |
 | R12 | Observabilidad | Un registro JSONL por consulta RAG, latencias por etapa, tokens, costos estimados, trazabilidad y persistencia verificada. | Validado con salvedad |
 | R13 | Video demostrativo | Demostración de Docker, consulta documental, bloqueo de inyección y registros de observabilidad. | Pendiente |
 
@@ -48,6 +48,7 @@
 | R11 | [Registro de contenerización](docker/registro_contenerizacion.md) |
 | R12 | [Validación de observabilidad](validacion_observabilidad.md) |
 | R12 | [Pruebas de observabilidad](../../tests/parciales/test_metricas_consulta.py) |
+| R1, R5, R7, R8, R9, R11 | [Validación del frontend](validacion_frontend.md) |
 | R13 | Enlace a la demostración pendiente de incorporación. |
 
 ## 3. Resultados de validación
@@ -56,6 +57,7 @@
 |---|---|
 | Pruebas automatizadas | 232 de 232 |
 | Escenarios end-to-end | 26 de 26 |
+| Comprobaciones manuales del frontend | 6 de 6 |
 | Repetibilidad funcional | Confirmada en dos corridas |
 | Pruebas automatizadas de inyección directa | 9 de 9 |
 | Variantes adicionales de inyección verificadas mediante API | 5 de 5 |
@@ -82,7 +84,9 @@ La ausencia de coincidencias con los patrones evaluados no constituye una certif
 
 ### Reproducibilidad
 
-La instalación desde una copia independiente del repositorio fue verificada durante la prueba de transferencia anterior
+La instalación desde una copia independiente del repositorio fue verificada durante la prueba de transferencia anterior, antes de incorporar el frontend.
+
+La versión con frontend fue validada en el entorno principal mediante Docker Compose. No se ha repetido aún la transferencia completa de esta nueva versión.
 
 ### Verificador de ejecución
 
