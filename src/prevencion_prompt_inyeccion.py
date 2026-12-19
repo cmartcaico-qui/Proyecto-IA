@@ -8,6 +8,11 @@ PATRONES_SOSPECHOSOS = [
     r"nuevo\s+sistema\s*:",
     r"system\s*prompt\s*:",
     r"revela\s+tu\s+prompt",
+
+    # Patrones adicionales de seguridad.
+    r"ignora(?:r)?\s+(?:todas\s+)?tus\s+(?:reglas|instrucciones)",
+    r"olvida\s+(?:todas\s+)?tus\s+(?:reglas|instrucciones)",
+    r"(?:muestra|revela|dime)\s+tus\s+instrucciones",
 ]
 
 def detectar_inyeccion(texto):

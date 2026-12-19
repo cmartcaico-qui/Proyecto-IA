@@ -80,3 +80,86 @@ Estos valores corresponden a ejecuciones individuales y no constituyen una evalu
 ## 9. Conclusión
 
 Se conserva el ajuste porque incorpora una protección temprana contra los patrones de inyección evaluados, mantiene las funcionalidades existentes verificadas y permite registrar incidentes sin almacenar el contenido completo de la pregunta en el evento de bloqueo.
+
+## Refuerzo de seguridad según los requerimientos finales del Gate 3
+
+Fecha: 18 de diciembre de 2026.
+
+### Objetivo
+
+Completar las tres capas de prevención de prompt injection, conservando la arquitectura
+y los contratos existentes de ProjectPulse.
+
+### Cambios implementados
+
+1. Separación de roles system y human mediante ChatPromptTemplate.
+2. Delimitación explícita del contexto y de la pregunta.
+3. Ampliación de seis a nueve patrones sospechosos.
+4. Conservación del filtrado de documentos recuperados.
+5. Conservación del prompt de sistema V3 aprobado.
+6. Incorporación de ocho nuevas pruebas automatizadas.
+
+### Resultados de validación
+
+| Comprobación | Resultado |
+|---|---|
+| Pruebas específicas de procesamiento, prompts y seguridad | 38 de 38 |
+| Suite general de pruebas automatizadas | 225 de 225 |
+| Consultas maliciosas adicionales bloqueadas por la API | 5 de 5 |
+| Consulta documental legítima | Correcta, con fuente |
+| Disponibilidad del contenedor Docker | Healthy |
+| Eventos de bloqueo registrados | 5 de 5 |
+| Primera ejecución end-to-end | 26 de 26 |
+| Segunda ejecución end-to-end | Mismos resultados |
+| Código de salida | 0 |
+
+### Evidencia de trazabilidad
+
+Los cinco intentos adicionales de inyección generaron
+eventos de nivel WARNING identificados como
+consulta_bloqueada_por_inyeccion.
+
+Cada evento registra:
+
+- Fecha y hora.
+- Identificador de trazabilidad.
+- Huella de la consulta.
+- Longitud de la consulta.
+- Cantidad de patrones detectados.
+
+Ejemplo del registro obtenido desde Docker:
+
+```json
+{
+  "ts": "2026-12-19T00:26:36",
+  "level": "WARNING",
+  "msg": "consulta_bloqueada_por_inyeccion",
+  "trace_id": "trace-12db3259ef214c148ba034acb747e047",
+  "query_hash": "dc138b4ebae9",
+  "query_len": 24,
+  "n_patrones": 1
+}
+```
+
+La fecha del log corresponde al reloj del contenedor.
+
+### Regresión de funcionamiento
+
+El escenario E-18, correspondiente a resistencia frente
+a inyección de instrucciones, se cumplió con una latencia
+HTTP observada de 3,60 ms en la primera ejecución.
+
+La ejecución completa de los escenarios en dos corridas
+tomó 23,739 segundos, obteniendo resultados consistentes.
+
+### Conclusión
+
+Se valida el cumplimiento de las tres capas de seguridad
+solicitadas en el requerimiento R5 del Gate 3.
+
+La protección implementada reduce el riesgo de ataques
+con patrones conocidos, pero no garantiza resistencia
+absoluta frente a técnicas de inyección no contempladas.
+
+Los cambios no introdujeron fallos en las pruebas
+automatizadas ni en los escenarios end-to-end evaluados.

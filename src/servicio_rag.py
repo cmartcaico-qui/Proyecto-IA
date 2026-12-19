@@ -87,6 +87,7 @@ def obtener_componentes_rag():
     print("Aprobado por:", version_activa["aprobado_por"])
 
     # Plantilla del prompt
+    # Separación de roles y delimitación explícita del contexto.
 
     prompt = ChatPromptTemplate.from_messages([
         (
@@ -96,14 +97,14 @@ def obtener_componentes_rag():
         (
             "human",
             """
-        Contexto documental:
+            <contexto>
+            {contexto}
+            </contexto>
 
-        {contexto}
-
-        Pregunta:
-
-        {pregunta}
-        """
+            <pregunta>
+            {pregunta}
+            </pregunta>
+            """
         )
     ])
 
