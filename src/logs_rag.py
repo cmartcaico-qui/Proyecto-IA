@@ -1,3 +1,4 @@
+import os
 import contextvars #Genera una variable de contexto
 import hashlib
 import json
@@ -16,6 +17,8 @@ from rag_indexer import cargar_vectorstore, formatear_contexto
 from prevencion_prompt_inyeccion import filtrar_documentos_sospechosos
 
 from pathlib import Path
+from time import perf_counter
+from metricas_consulta import metricas_var
 
 # Tarifas oficiales Gemini API - Nivel de pago estandar
 # Consultadas el 30 de noviembre de 2026
@@ -53,7 +56,11 @@ logger = logging.getLogger("rag_pipeline")
 
 BASE_DIR = Path(__file__).resolve().parent
 
-RUTA_LOGS = BASE_DIR / "logs_projectpulse.jsonl"
+CARPETA_LOGS = Path(
+    os.getenv("PROJECTPULSE_LOG_DIR", str(BASE_DIR))
+)
+
+RUTA_LOGS = CARPETA_LOGS / "logs_projectpulse.jsonl"
 
 
 def configurar_logger():
@@ -64,11 +71,16 @@ def configurar_logger():
 
     logger.setLevel(logging.INFO)
 
+    RUTA_LOGS.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
     # Salida por terminal
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
 
-    # Salida a archivo con rotacion
+    # Salida a archivo con rotación
     archivo_handler = RotatingFileHandler(
         RUTA_LOGS,
         maxBytes=5_000_000,
@@ -78,9 +90,27 @@ def configurar_logger():
 
     archivo_handler.setFormatter(JsonFormatter())
 
+    # Archivo consolidado: un registro por consulta.
+    resumen_handler = RotatingFileHandler(
+        RUTA_LOGS.with_name("resumen_consultas.jsonl"),
+        maxBytes=5_000_000,
+        backupCount=3,
+        encoding="utf-8"
+    )
+
+    resumen_handler.setFormatter(JsonFormatter())
+
+    # Guardar únicamente los resúmenes consolidados.
+    resumen_handler.addFilter(
+        lambda registro: (
+            registro.getMessage() == "resumen_consulta"
+        )
+    )
+
     logger.handlers = [
         handler,
-        archivo_handler
+        archivo_handler,
+        resumen_handler
     ]
 
     logger.propagate = False
@@ -106,6 +136,16 @@ def estimar_costo_embedding(texto):
 #FUNCIONAMIENTO: BaseCallbackHandler -> cuando la cadena comience, cuando retriever comience, cuando retr termine, cuando el  comience, cuando el modelo termine
 #Heredo de BaseCallbackHandler, ya tiene definidos mis métodos que detectan una acción/evento de Langchain y sobreescribimos esos eventos para registrar el log de lo que está sucediendo
 class HandlerDeTrazabilidad(BaseCallbackHandler):
+    def __init__(self):
+
+        super().__init__()
+
+        # Métricas de la consulta actual.
+        self.metricas = metricas_var.get()
+
+        # Inicio de cada ejecución del modelo.
+        self.inicios_llm = {}
+
     #1.- Comienza mi cadena
     def on_chain_start(self, serialized, inputs, *, run_id, parent_run_id=None, **kwargs):
         if parent_run_id is None: #Es la cadena principal
@@ -138,6 +178,16 @@ class HandlerDeTrazabilidad(BaseCallbackHandler):
         tokens_estimados, costo_estimado = (
             estimar_costo_embedding(query)
         )
+        # Incorporar el consumo estimado al resumen.
+        if self.metricas is not None:
+
+            self.metricas["tokens_embedding_estimados"] = (
+                tokens_estimados
+            )
+
+            self.metricas["costo_embedding_estimado_usd"] = (
+                costo_estimado
+            )
 
         logger.info(
             "consumo_embedding_estimado",
@@ -169,6 +219,7 @@ class HandlerDeTrazabilidad(BaseCallbackHandler):
     #CICLO DE VIDA DE MODELO
     #on_chat_model_start: dispara ANTES de enviar los mensajes (System + Human)
     def on_chat_model_start(self, serialized, messages, *, run_id, parent_run_id=None, **kwargs):
+        self.inicios_llm[run_id] = perf_counter()
         #messages: lista de mensajes formateados que recibe el modelo
         logger.info(
             "llm_start",
@@ -183,6 +234,7 @@ class HandlerDeTrazabilidad(BaseCallbackHandler):
 
     #on_llm_end: dispara cuando TERMINA el agente de generar la respuesta
     def on_llm_end(self, response, *, run_id, parent_run_id=None, **kwargs):
+        self.finalizar_medicion_llm(run_id)
         #response: Respuesta/texto generado de mi API
         texto_salida = response.generations[0][0].text #Navegar a la estructura interna para sacar el texto generado
         logger.info(
@@ -200,9 +252,31 @@ class HandlerDeTrazabilidad(BaseCallbackHandler):
         mensaje = getattr(generacion, "message", None)
 
         if mensaje is not None:
-            registrar_consumo(mensaje)
+            registrar_consumo(mensaje, self.metricas)
 
-def registrar_consumo(respuesta):
+    def finalizar_medicion_llm(self, run_id):
+
+        inicio = self.inicios_llm.pop(run_id, None)
+
+        if inicio is not None and self.metricas is not None:
+
+            self.metricas["latencias_ms"]["generacion"] = round(
+                (perf_counter() - inicio) * 1000,
+                2
+            )
+
+    def on_llm_error(
+        self,
+        error,
+        *,
+        run_id,
+        parent_run_id=None,
+        **kwargs
+    ):
+
+        self.finalizar_medicion_llm(run_id)
+
+def registrar_consumo(respuesta, metricas=None):
 
     from registro_rag import calcular_costo
 
@@ -224,6 +298,18 @@ def registrar_consumo(respuesta):
             tokens_salida=tokens_salida,
             tarifa_entrada_x1M=TARIFA_ENTRADA_X1M,
             tarifa_salida_x1M=TARIFA_SALIDA_X1M
+        )
+    # Incorporar las métricas al resumen de la consulta.
+    if metricas is not None:
+
+        metricas["tokens_entrada"] = tokens_entrada
+        metricas["tokens_salida"] = tokens_salida
+        metricas["tokens_totales"] = tokens_totales
+
+        metricas["costo_generacion_estimado_usd"] = (
+            round(costo_estimado, 10)
+            if costo_estimado is not None
+            else None
         )
 
     logger.info(

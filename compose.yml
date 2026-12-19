@@ -6,12 +6,16 @@ services:
     image: projectpulse:0.1
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY:?Configura GEMINI_API_KEY en .env}
+      PROJECTPULSE_LOG_DIR: /app/logs
     ports:
       - "127.0.0.1:8000:8000"
     volumes:
       - chroma:/app/src/vectorstore_projectpulse
+      - logs:/app/logs
 
 volumes:
   chroma:
     external: true
     name: projectpulse_chroma
+
+  logs:

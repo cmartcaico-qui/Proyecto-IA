@@ -26,6 +26,12 @@ from registro_prompts import RegistroDePrompts
 
 from time import perf_counter
 
+from metricas_consulta import (
+    crear_metricas,
+    metricas_var,
+    medir_etapa
+)
+
 # Configuración
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -138,9 +144,15 @@ def validar_citas(respuesta, citas):
 def procesar_consulta(pregunta, retriever, cadena):
     # Seguridad de la pregunta del usuario
 
-    patrones = detectar_inyeccion(pregunta)
+    with medir_etapa("seguridad_entrada"):
+        patrones = detectar_inyeccion(pregunta)
 
     if patrones:
+
+        metricas = metricas_var.get()
+
+        if metricas is not None:
+            metricas["bloqueada_por_inyeccion"] = True
 
         logger.warning(
             "consulta_bloqueada_por_inyeccion",
@@ -161,20 +173,25 @@ def procesar_consulta(pregunta, retriever, cadena):
             "fuentes": {}
         }
 
-    documentos = retriever.invoke(
-    pregunta,
-    config={
-        "callbacks": [HandlerDeTrazabilidad()],
-        "metadata": {
-            "trace_id": trace_id_var.get()
-        }
-    }
-)
+    # Recuperación de documentos
+    with medir_etapa("recuperacion"):
+
+        documentos = retriever.invoke(
+            pregunta,
+            config={
+                "callbacks": [HandlerDeTrazabilidad()],
+                "metadata": {
+                    "trace_id": trace_id_var.get()
+                }
+            }
+        )
 
     # Filtrar documentos sospechosos
-    documentos_limpios, documentos_descartados = (
-        filtrar_documentos_sospechosos(documentos)
-    )
+    with medir_etapa("seguridad_documental"):
+
+        documentos_limpios, documentos_descartados = (
+            filtrar_documentos_sospechosos(documentos)
+        )
 
         # Registrar el resultado del filtro de seguridad
     logger.info(
@@ -217,20 +234,24 @@ def procesar_consulta(pregunta, retriever, cadena):
         }
 
     # Construir contexto únicamente con documentos limpios
-    contexto, citas = formatear_contexto(documentos_limpios)
+    with medir_etapa("armado_contexto"):
 
-    respuesta = cadena.invoke(
-    {
-        "contexto": contexto,
-        "pregunta": pregunta
-    },
-    config={
-        "callbacks": [HandlerDeTrazabilidad()],
-        "metadata": {
-            "trace_id": trace_id_var.get()
-        }
-    }
-)
+        contexto, citas = formatear_contexto(documentos_limpios)
+
+    with medir_etapa("cadena_total"):
+
+        respuesta = cadena.invoke(
+            {
+                "contexto": contexto,
+                "pregunta": pregunta
+            },
+            config={
+                "callbacks": [HandlerDeTrazabilidad()],
+                "metadata": {
+                    "trace_id": trace_id_var.get()
+                }
+            }
+        )
 
     mensaje_sin_informacion = (
         "No se dispone de información suficiente "
@@ -288,29 +309,35 @@ def procesar_consulta(pregunta, retriever, cadena):
 def responder_consulta(pregunta):
 
     trace_id = f"trace-{uuid.uuid4().hex}"
-
     token = trace_id_var.set(trace_id)
 
-    # Iniciar cronometro
+    # Crear métricas independientes para cada consulta.
+    metricas = crear_metricas()
+    token_metricas = metricas_var.set(metricas)
+
     inicio = perf_counter()
+
+    estado = "error"
+    cantidad_fuentes = None
+    prompt_huella = None
+    tipo_error = None
 
     try:
 
-        # Habilitar trazabilidad
         configurar_logger()
-
-        # Obtener los componentes reales del RAG
 
         retriever, cadena, version_activa = (
             obtener_componentes_rag()
         )
+
+        prompt_huella = version_activa["huella"]
 
         logger.info(
             "consulta_inicio",
             extra={
                 "extra_data": {
                     "query_len": len(pregunta),
-                    "prompt_huella": version_activa["huella"]
+                    "prompt_huella": prompt_huella
                 }
             }
         )
@@ -321,7 +348,16 @@ def responder_consulta(pregunta):
             cadena
         )
 
-        # Calcular latencia en milisegundos
+        cantidad_fuentes = len(resultado["fuentes"])
+
+        if metricas["bloqueada_por_inyeccion"]:
+            estado = "bloqueada"
+
+        elif cantidad_fuentes > 0:
+            estado = "respondida"
+
+        else:
+            estado = "sin_fuentes"
 
         latencia_ms = round(
             (perf_counter() - inicio) * 1000,
@@ -332,7 +368,7 @@ def responder_consulta(pregunta):
             "consulta_fin",
             extra={
                 "extra_data": {
-                    "cantidad_fuentes": len(resultado["fuentes"]),
+                    "cantidad_fuentes": cantidad_fuentes,
                     "latencia_ms": latencia_ms
                 }
             }
@@ -341,6 +377,9 @@ def responder_consulta(pregunta):
         return resultado
 
     except Exception as error:
+
+        estado = "error"
+        tipo_error = type(error).__name__
 
         latencia_ms = round(
             (perf_counter() - inicio) * 1000,
@@ -351,7 +390,7 @@ def responder_consulta(pregunta):
             "consulta_error",
             extra={
                 "extra_data": {
-                    "tipo_error": type(error).__name__,
+                    "tipo_error": tipo_error,
                     "latencia_ms": latencia_ms
                 }
             }
@@ -361,8 +400,31 @@ def responder_consulta(pregunta):
 
     finally:
 
-        trace_id_var.reset(token)
+        try:
 
+            logger.info(
+                "resumen_consulta",
+                extra={
+                    "extra_data": {
+                        "query_hash": generar_huella(pregunta),
+                        "query_len": len(pregunta),
+                        "prompt_huella": prompt_huella,
+                        "estado": estado,
+                        "cantidad_fuentes": cantidad_fuentes,
+                        "tipo_error": tipo_error,
+                        "latencia_total_ms": round(
+                            (perf_counter() - inicio) * 1000,
+                            2
+                        ),
+                        **metricas
+                    }
+                }
+            )
+
+        finally:
+
+            metricas_var.reset(token_metricas)
+            trace_id_var.reset(token)
 
 if __name__ == "__main__":
 

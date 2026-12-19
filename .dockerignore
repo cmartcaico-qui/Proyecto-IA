@@ -27,6 +27,11 @@ env/
 **/*.log
 **/*.jsonl
 **/logs_projectpulse.jsonl.*
+# Logs y trazas
+**/*.log
+**/*.jsonl
+**/logs_projectpulse.jsonl.*
+**/resumen_consultas.jsonl.*
 
 # Bases vectoriales locales
 **/chroma_db/

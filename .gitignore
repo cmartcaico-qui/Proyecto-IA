@@ -44,3 +44,7 @@ logs_projectpulse.jsonl.*
 
 # Entorno de verificación de reproducibilidad
 .venv_gate2_verificacion/
+
+# Resumen de observabilidad de ProjectPulse
+resumen_consultas.jsonl
+resumen_consultas.jsonl.*

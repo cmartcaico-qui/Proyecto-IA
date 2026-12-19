@@ -19,6 +19,7 @@ COPY servicio/ ./servicio/
 COPY src/servicio_rag.py \
      src/rag_indexer.py \
      src/logs_rag.py \
+     src/metricas_consulta.py \
      src/registro_rag.py \
      src/registro_prompts.py \
      src/prevencion_prompt_inyeccion.py \
@@ -35,6 +36,7 @@ COPY datos/compromisos.json ./datos/
 # Crear usuario sin privilegios
 RUN useradd --create-home --uid 10001 app \
     && mkdir -p /app/src/vectorstore_projectpulse \
+    && mkdir -p /app/logs \
     && chown -R app:app /app
 
 USER app
