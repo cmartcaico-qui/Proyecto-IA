@@ -26,11 +26,36 @@ La solución corresponde a un MVP académico desarrollado con datos ficticios, i
 - Protección frente a patrones conocidos de prompt injection.
 - Versionado y selección de prompts aprobados.
 - Trazabilidad mediante logs estructurados.
-- Registro de latencia, tokens y costos estimados de generación.
+- Registro de latencias por etapa, tokens y costos estimados de generación y embeddings.
+- Observabilidad consolidada mediante un registro JSONL por consulta RAG.
+- Persistencia de registros de observabilidad mediante un volumen Docker.
 - Despliegue local mediante Docker Compose.
 - Pruebas automatizadas y escenarios end-to-end.
 
 ## 3. Arquitectura
+
+### Arquitectura de componentes
+
+```mermaid
+flowchart LR
+    U[Usuario o cliente HTTP] --> A[FastAPI]
+
+    subgraph Docker[Contenedor ProjectPulse]
+        A --> R[Servicio RAG - LangChain]
+        A --> C[Gestion de compromisos]
+        R --> V[Retriever ChromaDB]
+        R --> S[Seguridad y validacion de citas]
+        R --> L[Observabilidad JSONL]
+        C --> D[compromisos.json]
+    end
+
+    V <--> DB[(Volumen projectpulse_chroma)]
+    L --> LOG[(Volumen projectpulse_logs)]
+    R --> G[Gemini API]
+    V --> G
+```
+
+### Flujo de procesamiento de una consulta
 
 ```mermaid
 flowchart TD
@@ -57,6 +82,26 @@ flowchart TD
 ```
 
 La recuperación documental y la generación de respuestas utilizan Gemini y ChromaDB. La clasificación de vencimientos se realiza mediante reglas deterministas de Python.
+
+### Justificación de las decisiones técnicas
+
+- Cadenas LCEL: permiten encadenar ChatPromptTemplate, el modelo
+  generativo y StrOutputParser de forma modular.
+- RAG: permite responder utilizando evidencia de los documentos
+  del programa, en lugar de depender exclusivamente del
+  conocimiento general del modelo.
+- Gemini Flash-Lite: seleccionado para equilibrar capacidad de
+  generación, latencia y costo estimado en el MVP.
+- Fragmentación de 350 caracteres con solapamiento de 50:
+  busca conservar continuidad entre los fragmentos documentales.
+- Recuperación k=6: configuración experimental seleccionada
+  para el corpus piloto.
+- Python determinista: utilizado para calcular vencimientos
+  sin delegar reglas de negocio al modelo generativo.
+
+La solución operativa utiliza cadenas LCEL y RAG como técnicas
+principales. Los prototipos de agentes y supervisión humana
+desarrollados anteriormente se conservan como antecedentes.
 
 ## 4. Tecnologías utilizadas
 
@@ -91,8 +136,8 @@ Proyecto-IA/
 │   ├── rag_indexer.py
 │   ├── indexar_projectpulse.py
 │   ├── prevencion_prompt_inyeccion.py
-│   └── logs_rag.py
-├── datos/
+│   ├── logs_rag.py
+│   └── metricas_consulta.py├── datos/
 ├── tests/
 │   └── parciales/
 ├── docs/
@@ -143,7 +188,12 @@ La credencial real no debe incorporarse al repositorio, al código ni a la docum
 docker volume create projectpulse_chroma
 ```
 
-El volumen almacena el índice vectorial de ChromaDB.
+El volumen externo projectpulse_chroma almacena el índice
+vectorial de ChromaDB.
+
+Docker Compose crea automáticamente un segundo volumen,
+projectpulse_logs, destinado a conservar los archivos JSONL
+de observabilidad.
 
 ### Paso 4. Construir la imagen
 
@@ -173,6 +223,7 @@ docker compose up -d --wait --wait-timeout 120
 ```bash
 docker compose ps
 curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/salud
 ```
 
 Respuesta esperada:
@@ -191,7 +242,9 @@ Especificación OpenAPI:
 
 http://127.0.0.1:8000/openapi.json
 
-El endpoint /health confirma la disponibilidad de la API, pero no garantiza por sí solo el funcionamiento de Gemini ni del RAG.
+Los endpoints `/health` y `/salud` confirman la disponibilidad
+de la API, pero no garantizan por sí solos el funcionamiento
+de Gemini ni del RAG.
 
 ### Detener la aplicación
 
@@ -199,15 +252,18 @@ El endpoint /health confirma la disponibilidad de la API, pero no garantiza por 
 docker compose down
 ```
 
-El volumen externo conserva el índice documental.
+Los volúmenes conservan el índice documental y los registros
+de observabilidad cuando se detiene o recrea el contenedor.
 
-No eliminar el volumen si se desea mantener la información indexada.
+No utilizar `docker compose down -v` ni eliminar los volúmenes
+si se desea conservar los datos.
 
 ## 7. Endpoints disponibles
 
 | Método | Ruta | Funcionalidad |
 |---|---|---|
 | GET | `/health` | Disponibilidad de la API |
+| GET | `/salud` | Disponibilidad de la API (alias de /health) |
 | POST | `/consultas` | Consulta documental mediante RAG |
 | GET | `/compromisos` | Listado de compromisos y vencimientos |
 | GET | `/compromisos/{compromiso_id}` | Consulta individual |
@@ -252,6 +308,12 @@ La fecha de referencia es opcional. Si no se proporciona, se utiliza la fecha ac
 
 ## 8. Seguridad y gobernanza
 
+La prevención de prompt injection implementa tres capas:
+
+1. Separación de roles system y human.
+2. Delimitación explícita del contexto documental y la pregunta.
+3. Detección de patrones sospechosos antes de llamar al LLM.
+
 ProjectPulse incorpora:
 
 - Filtrado de preguntas y documentos con patrones sospechosos.
@@ -265,6 +327,34 @@ ProjectPulse incorpora:
 - Registro de incidentes mediante identificadores de seguimiento y huellas.
 
 Estos controles reducen los riesgos evaluados, pero no garantizan una protección universal frente a ataques ni constituyen una certificación de seguridad.
+
+### Observabilidad
+
+ProjectPulse registra eventos técnicos y resúmenes consolidados
+en dos archivos JSONL:
+
+- `logs_projectpulse.jsonl`
+- `resumen_consultas.jsonl`
+
+Cada resumen incluye fecha, trace ID, huella de la pregunta,
+latencia total, latencias por etapa, tokens, costos estimados,
+cantidad de fuentes y estado del procesamiento.
+
+Los estados registrados son respondida, sin_fuentes,
+bloqueada y error.
+
+Los archivos se almacenan en `/app/logs` dentro del contenedor,
+asociado al volumen persistente projectpulse_logs.
+
+Consultar los últimos registros:
+
+```bash
+docker compose exec api tail -n 3 /app/logs/resumen_consultas.jsonl
+```
+
+Por privacidad, no se almacena el texto íntegro de las preguntas.
+La huella utilizada reduce la exposición de información, pero
+no constituye anonimización absoluta.
 
 ## 9. Pruebas y verificación
 
@@ -294,11 +384,19 @@ Fecha: 18 de diciembre de 2026.
 
 | Indicador | Resultado |
 |---|---|
-| Pruebas automatizadas | 217/217 |
+| Pruebas automatizadas | 232/232 |
 | Escenarios end-to-end | 26/26 |
 | Categorías de escenarios | 11 |
 | Repetibilidad de escenarios | Confirmada en dos corridas |
-| Pruebas de inyección directa | 4/4 |
+| Pruebas de inyección directa automatizadas | 9/9 |
+| Variantes adicionales de inyección validadas mediante API | 5/5 |
+| Pruebas específicas de observabilidad | 5/5 |
+| Consultas reales de observabilidad | 3/3 |
+| Persistencia de archivos JSONL | 2/2 |
+| Corpus documental | 3 documentos, 10 fragmentos |
+| Indexación repetida sin duplicación | Validada |
+| Endpoints de disponibilidad | 2/2 |
+| Auditoría de secretos | 0 coincidencias en 468 objetos Git revisados |
 | Disponibilidad en Docker | Healthy |
 
 Se mantiene una advertencia de obsolescencia de RunnableWithMessageHistory de LangChain, sin fallos en las pruebas evaluadas.
@@ -323,6 +421,10 @@ Los resultados corresponden a las ejecuciones realizadas y al corpus ficticio ut
 - [Registro de contenerización](docs/evidencias_gate3/docker/registro_contenerizacion.md)
 - [Documentación de endpoints](docs/endpoints.md)
 - [Prueba de transferencia](docs/evidencias_gate3/docker/registro_transferencia.md)
+- [Validación de recuperación R6](docs/evidencias_gate3/validacion_recuperacion.md)
+- [Validación de secretos R10](docs/evidencias_gate3/validacion_secretos.md)
+- [Validación de observabilidad R12](docs/evidencias_gate3/validacion_observabilidad.md)
+- [Matriz de cumplimiento R1–R13](docs/evidencias_gate3/matriz_cumplimiento.md)
 
 ### Evolución del proyecto
 
@@ -342,6 +444,12 @@ Las evidencias históricas conservan los resultados y configuraciones de sus res
 - Sin autenticación de usuarios ni exposición pública.
 - Notificaciones automáticas aún no implementadas.
 - Sin integración operativa con Google Workspace o Slack.
+- Variabilidad de latencia en llamadas a servicios externos.
+- Costos registrados mediante estimaciones y no facturación efectiva.
+- Registro de huellas de preguntas en lugar del contenido íntegro,
+  como decisión de privacidad respecto del requisito R12.
+- Sin evaluación exhaustiva de usuarios concurrentes ni grandes volúmenes.
+- Auditoría de secretos limitada a los patrones y referencias examinados.
 
 ProjectPulse no modifica sistemas externos ni ejecuta acciones operativas autónomas.
 

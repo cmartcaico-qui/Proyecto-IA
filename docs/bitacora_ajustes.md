@@ -21,12 +21,16 @@ Fecha: 18 de diciembre de 2026.
 | ID | Hallazgo | Clasificación | Evidencia |
 |---|---|---|---|
 | PP-EJE-01 | Error en el registro de consumo del RAG | Configuración de contenerización | 24 errores ModuleNotFoundError en tres corridas |
+| PP-EJE-03 | Cobertura limitada del detector y delimitación del contexto insuficientemente explícita | Seguridad y prompt | Nuevas variantes de inyección y requerimiento R5 |
+| PP-EJE-04 | Ausencia de resumen consolidado por consulta y persistencia independiente de logs | Observabilidad y configuración | Revisión de registros JSONL y requerimiento R12 |
 
 ## 3. Iteraciones de ajuste
 
 | Iteración | Qué falló | Palanca | Cambio | Antes | Después | Decisión |
 |---|---|---|---|---|---|---|
 | 1 | Registro de consumo del RAG | configuración | Incorporar src/registro_rag.py al Dockerfile | 19 de 19 | 19 de 19 | conservar |
+| 2 | Cobertura limitada de seguridad del RAG | prompt | Delimitar contexto y ampliar patrones de detección de inyección | 26 de 26 | 26 de 26 | conservar |
+| 3 | Observabilidad sin consolidación ni persistencia independiente | configuración | Incorporar métricas por consulta, resumen JSONL y volumen Docker para logs | 26 de 26 | 26 de 26 | conservar |
 
 ## 4. Evidencia de la iteración 1
 
@@ -166,7 +170,7 @@ No fue necesario modificar el código productivo.
 - Consultas RAG inferiores a 15 segundos en la
   primera corrida: 9 de 9.
 
-## 10. Limitaciones respecto de la actividad de Learning
+## 10. Limitaciones de la evaluación inicial de Learning
 
 Se realizó una iteración de ajuste productivo,
 correspondiente a la recuperación de la trazabilidad
@@ -186,7 +190,7 @@ No se introdujeron defectos artificiales para justificar
 ajustes ni se modificaron los criterios para simular
 mejoras inexistentes.
 
-## 11. Verificación final de la ejecución
+## 11. Verificación histórica de la ejecución
 
 Fecha: 18 de diciembre de 2026.
 
@@ -202,7 +206,7 @@ Fecha: 18 de diciembre de 2026.
 - Duración: 68,937 segundos.
 - Código de salida: 1.
 
-## 12. Conclusiones
+## 12. Conclusiones de la evaluación inicial
 
 ProjectPulse supera todos los escenarios funcionales
 definidos y demuestra repetibilidad respecto de los
@@ -228,3 +232,121 @@ ni simular mejoras inexistentes.
 
 La evaluación se realiza desde la API, sin una
 interfaz de usuario independiente.
+
+## 13. Evidencia de la iteración 2 — Seguridad del RAG
+
+### Diagnóstico
+
+La implementación inicial detectaba patrones conocidos de inyección directa e indirecta. Sin embargo, era necesario ampliar la cobertura de detección y delimitar explícitamente el contexto documental y la pregunta.
+
+### Ajuste
+
+- Incorporación de delimitadores explícitos en el prompt.
+- Ampliación de patrones sospechosos.
+- Incorporación de pruebas de separación de roles, delimitación y consultas legítimas.
+- Conservación del bloqueo previo a la recuperación y generación.
+
+### Resultados
+
+| Indicador | Antes | Después |
+|---|---:|---:|
+| Pruebas automatizadas aprobadas | 217 | 225 |
+| Pruebas de inyección directa | 4 | 9 |
+| Escenarios end-to-end cumplidos | 26/26 | 26/26 |
+
+Se verificaron cinco variantes adicionales de inyección mediante la API real, obteniendo cinco bloqueos correctos.
+
+Las consultas legítimas continuaron funcionando.
+
+Commit: d5d585f.
+
+### Decisión
+
+Conservar la mejora de seguridad, sin modificar los criterios de aceptación originales.
+
+Evidencia: [Validación de seguridad R5](evidencias_gate3/validacion_seguridad.md).
+
+## 14. Evidencia de la iteración 3 — Observabilidad
+
+### Diagnóstico
+
+El sistema registraba eventos técnicos, tokens y costos, pero no consolidaba las métricas en un único registro por consulta.
+
+Adicionalmente, los registros almacenados dentro del contenedor podían perderse al recrearlo.
+
+### Ajuste
+
+- Incorporación del módulo metricas_consulta.
+- Medición de latencias por etapa.
+- Registro consolidado de estados, tokens y costos.
+- Creación de resumen_consultas.jsonl.
+- Configuración del volumen persistente projectpulse_logs.
+- Exclusión de registros operativos del repositorio y de la imagen Docker.
+
+### Resultados
+
+| Indicador | Antes | Después |
+|---|---:|---:|
+| Pruebas automatizadas aprobadas | 225 | 230 |
+| Pruebas específicas de observabilidad | 0 | 5 |
+| Escenarios end-to-end cumplidos | 26/26 | 26/26 |
+
+Se verificaron tres consultas reales y se generaron exactamente tres resúmenes.
+
+Se recreó el contenedor y se comprobó que los dos archivos JSONL conservaron su contenido mediante comparación SHA-256.
+
+Commit: 0e697fc.
+
+### Decisión
+
+Conservar el ajuste porque mejora la capacidad de diagnóstico, seguimiento y auditoría sin introducir regresiones funcionales.
+
+Evidencia: [Validación de observabilidad R12](evidencias_gate3/validacion_observabilidad.md).
+
+## 15. Validaciones complementarias
+
+Se incorporó el endpoint /salud como alias de /health, conservando la compatibilidad con Docker y los clientes existentes.
+
+Resultados:
+
+- 232 pruebas automatizadas aprobadas.
+- Dos pruebas de disponibilidad aprobadas.
+- Ambos endpoints disponibles en Docker.
+- Cinco rutas funcionales documentadas en OpenAPI.
+- Indexación repetida sin duplicación.
+- Recuperación semántica de seis fragmentos.
+
+Commit: 825d2ce.
+
+## 16. Consideraciones sobre el ajuste iterativo
+
+Las nuevas iteraciones amplían la seguridad, observabilidad y cobertura de pruebas del sistema.
+
+La cantidad de escenarios funcionales aprobados permanece en 26 de 26 antes y después de los ajustes. Por consiguiente, las mejoras no representan un aumento en esa métrica específica.
+
+Se conservan los resultados históricos de la evaluación anterior y no se alteran los criterios del verificador para simular mejoras inexistentes.
+
+## 17. Verificación actualizada de la ejecución
+
+Fecha: 18 de diciembre de 2026.
+
+| Criterio | Resultado | Evidencia |
+|---|---|---|
+| EJE-1 | PASA | 26 escenarios en 11 categorías |
+| EJE-2 | FALLA | Ninguna iteración aumentó la cantidad de escenarios aprobados |
+| EJE-3 | PASA | La API responde correctamente |
+| EJE-4 | PASA | 26 de 26 escenarios cumplidos |
+| EJE-5 | PASA | Dos corridas iguales y coherentes con la bitácora |
+
+- Comprobaciones cumplidas: 4 de 5.
+- Duración: 68,887 segundos.
+- Código de salida: 1.
+
+La evaluación mejoró de 3 a 4 comprobaciones cumplidas.
+
+El criterio EJE-2 permanece pendiente porque las mejoras
+implementadas fortalecieron la seguridad, observabilidad
+y cobertura de pruebas, sin aumentar la cantidad de
+escenarios funcionales aprobados.
+
+Se conservan los criterios originales del verificador.
