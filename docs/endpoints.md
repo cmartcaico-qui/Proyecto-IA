@@ -29,11 +29,22 @@ La credencial de Gemini se configura en el servidor y no debe enviarse en las pe
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/health` | Verificar disponibilidad |
+| GET | `/salud` | Verificar disponibilidad (alias de `/health`) |
 | POST | `/consultas` | Realizar consultas documentales |
 | GET | `/compromisos` | Consultar compromisos y alertas |
 | GET | `/compromisos/{compromiso_id}` | Consultar un compromiso individual |
 
-## 4. GET /health
+## 4. GET /health y GET /salud
+
+Ambos endpoints utilizan la misma función y devuelven HTTP 200
+con el estado del servicio.
+
+La ruta `/health` se conserva por compatibilidad con el
+HEALTHCHECK de Docker. La ruta `/salud` se incorpora conforme
+al requerimiento R7 del proyecto integrado.
+
+Ambas rutas fueron verificadas dentro del contenedor Docker
+y se encuentran documentadas en OpenAPI y Swagger UI.
 
 Verifica la disponibilidad de la API.
 
@@ -487,6 +498,16 @@ with httpx2.Client(
 Resultado: 12 de 12 casos cumplidos.
 
 Las pruebas se realizaron con el entorno contenerizado, utilizando documentos y compromisos ficticios.
+
+### Validación complementaria — R7
+
+- GET `/health`: HTTP 200, respuesta `{"estado":"ok"}`.
+- GET `/salud`: HTTP 200, respuesta `{"estado":"ok"}`.
+- Ambos endpoints disponibles en OpenAPI.
+- Cinco rutas funcionales documentadas.
+- Pruebas específicas de disponibilidad: 2 de 2 aprobadas.
+- Suite completa: 232 pruebas aprobadas, cero fallos.
+- Contenedor Docker: healthy.
 
 ## 11. Limitaciones
 

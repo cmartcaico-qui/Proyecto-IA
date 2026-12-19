@@ -33,6 +33,12 @@ app = FastAPI(
 registrar(app)
 
 @app.get(
+    "/salud",
+    tags=["Sistema"],
+    summary="Verificar disponibilidad del servicio",
+    response_model=EstadoServicio
+)
+@app.get(
     "/health",
     tags=["Sistema"],
     summary="Verificar disponibilidad de la API",
