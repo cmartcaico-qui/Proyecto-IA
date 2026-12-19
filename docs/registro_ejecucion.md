@@ -5,10 +5,10 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha (UTC) | 2026-12-19 02:35:25 |
-| Commit del código | a97bc75 (sin cambios) |
+| Fecha (UTC) | 2026-12-19 04:07:46 |
+| Commit del código | b7f5aad (sin cambios) |
 | Python | 3.13.16 |
-| Imágenes | projectpulse:0.1 (healthy) |
+| Imágenes | sha256:d4607bf3cb95c138c77046933f6c4b79dd113857a6be3dcef4640d302ea7c5b2 (healthy), projectpulse-frontend:0.1 (running) |
 
 ## Componentes
 
@@ -133,15 +133,29 @@ La ejecución actual registra 232 pruebas aprobadas,
 26 escenarios end-to-end cumplidos y tres iteraciones
 de ajuste conservadas.
 
+Se incorporó una interfaz web para ProjectPulse, diseñada inicialmente mediante Google Stitch y adaptada a la identidad visual del proyecto.
+
+El frontend se implementó utilizando HTML, Tailwind CSS y JavaScript, con comunicación efectiva con FastAPI mediante un proxy inverso Nginx.
+
+Se integraron ambos servicios mediante Docker Compose, manteniendo la separación entre presentación, lógica de negocio y procesamiento RAG.
+
+Se verificaron satisfactoriamente seis comprobaciones manuales del frontend, incluyendo la consulta documental con fuentes, la abstención, el bloqueo de instrucciones potencialmente maliciosas y la actualización dinámica del semáforo de compromisos.
+
+Las pruebas de regresión posteriores a la incorporación del frontend confirmaron 232 pruebas automatizadas aprobadas y 26 de 26 escenarios end-to-end cumplidos en dos corridas consecutivas.
+
+Las evidencias se encuentran documentadas en docs/evidencias_gate3/validacion_frontend.md.
+
 ## Qué no se probó
 
 La ejecución utilizó Gemini real, ChromaDB y FastAPI en Docker,
 sin componentes de respaldo. El corpus documental y los datos
 de compromisos corresponden a información ficticia.
 
-No se evaluó el funcionamiento con documentos reales de clientes,
-múltiples usuarios concurrentes, grandes volúmenes de información
-ni una interfaz web independiente.
+No se evaluó el funcionamiento con documentos reales de clientes, múltiples usuarios concurrentes ni grandes volúmenes de información.
+
+La interfaz web fue validada manualmente en Chrome. No se realizaron pruebas automatizadas de navegador, pruebas exhaustivas de compatibilidad entre navegadores ni evaluaciones formales de accesibilidad.
+
+La prueba de transferencia desde una copia limpia del repositorio se realizó antes de incorporar el frontend. La transferencia integral de la nueva versión con ambos servicios continúa pendiente de validación.
 
 Los controles de inyección fueron evaluados sobre patrones
 conocidos y no garantizan una protección universal.
@@ -177,10 +191,6 @@ incluyendo las incidencias y configuraciones manuales.
 
 ## Siguiente paso
 
-Preparar la demostración del proyecto, utilizando
-las funcionalidades implementadas y las evidencias de calidad,
-seguridad, documentación y reproducibilidad obtenidas.
+Preparar y grabar la demostración funcional de ProjectPulse, mostrando el dashboard, el seguimiento de compromisos, el asistente documental RAG, los controles de seguridad y las evidencias de calidad y reproducibilidad.
 
-Como evolución posterior al proyecto académico, se contempla
-la incorporación controlada de fuentes operativas autorizadas
-y nuevas funcionalidades de seguimiento de programas B2U.
+Como evolución posterior al proyecto académico, se contempla la incorporación controlada de fuentes operativas autorizadas y nuevas funcionalidades de gestión y seguimiento de programas B2U.
